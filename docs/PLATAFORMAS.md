@@ -43,8 +43,7 @@ Versión 0.1.0, 24 de diciembre de 2026. Todo se hizo en un Mac con chip M4: no 
 El código propio de Windows pasa Clippy sin avisos para `x86_64-pc-windows-gnu`. No es el destino que se entrega
 (`-msvc`), y no prueba que la aplicación arranque. En este equipo no hay Windows ni MSVC.
 
-Para completarlo, sube el proyecto a un repositorio de GitHub y lanza el flujo **Empaquetar** a mano. Compila, comprueba la
-arquitectura, instala, prueba y desinstala en `windows-2025` y `windows-11-arm`. O en un equipo con Windows, sin Bash:
+Para completarlo, lanza en GitHub el flujo **Empaquetar**, o publica una versión. Compila, comprueba la arquitectura, instala, prueba y desinstala en `windows-2025` y `windows-11-arm`. O en un equipo con Windows, sin Bash:
 
 ```
 pnpm install --frozen-lockfile

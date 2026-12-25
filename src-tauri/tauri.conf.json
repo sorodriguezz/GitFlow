@@ -45,6 +45,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": false,
     "targets": [
       "app",
       "dmg",
@@ -88,6 +89,14 @@
         ],
         "section": "vcs"
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/sorodriguezz/GitFlow/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA0MDdFRTUyRTRENkVBQkEKUldTNjZ0YmtVdTRIQkZmeEpuV2dvdDQ0RU1oUnc1UnoycXhJVnV2SmdLTVZxQUw4blVGaFpyNjkK",
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
     }
   }
 }

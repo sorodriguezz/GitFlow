@@ -1,11 +1,20 @@
 name: Empaquetar
 
-# Deja los instaladores de los seis destinos como artefactos de la ejecución. Solo a mano, y no publica nada.
+# Deja los instaladores como artefactos de la ejecución. A mano, los de los seis destinos, para probarlos; o desde
+# «Publicar», que publica los de macOS y Windows.
 on:
+  workflow_call:
+    inputs:
+      firmar: { type: boolean, default: false }
+      actualizar: { type: boolean, default: false }
   workflow_dispatch:
     inputs:
       firmar:
         description: Firmar con los certificados de los secretos (docs/DESARROLLO.md)
+        type: boolean
+        default: false
+      actualizar:
+        description: Solo macOS y Windows, con los paquetes con que se actualiza la aplicación (TAURI_SIGNING_PRIVATE_KEY)
         type: boolean
         default: false
 
@@ -18,19 +27,21 @@ env:
 jobs:
   instalador:
     name: ${{ matrix.target }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: >-
+      ${{ fromJSON('{
+        "aarch64-apple-darwin": "macos-15", "x86_64-apple-darwin": "macos-15-intel",
+        "aarch64-pc-windows-msvc": "windows-11-arm", "x86_64-pc-windows-msvc": "windows-2025",
+        "aarch64-unknown-linux-gnu": "ubuntu-22.04-arm", "x86_64-unknown-linux-gnu": "ubuntu-22.04"
+      }')[matrix.target] }}
     timeout-minutes: 90
+    env:
+      MAS: ${{ inputs.actualizar && '--config src-tauri/tauri.release.json' || '' }}
     strategy:
       fail-fast: false
       matrix:
-        # Cada destino se compila en su propia arquitectura; ninguno es una compilación cruzada.
-        include:
-          - { runner: macos-15, target: aarch64-apple-darwin, bundles: "app,dmg" }
-          - { runner: macos-15-intel, target: x86_64-apple-darwin, bundles: "app,dmg" }
-          - { runner: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, bundles: "deb,appimage" }
-          - { runner: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: "deb,appimage" }
-          - { runner: windows-11-arm, target: aarch64-pc-windows-msvc, bundles: nsis }
-          - { runner: windows-2025, target: x86_64-pc-windows-msvc, bundles: nsis }
+        # Cada destino se compila en su propia arquitectura; ninguno es una compilación cruzada. Linux no se
+        # publica ni se actualiza solo: sus paquetes salen únicamente al lanzarlo a mano.
+        target: ${{ fromJSON(inputs.actualizar && '["aarch64-apple-darwin","x86_64-apple-darwin","aarch64-pc-windows-msvc","x86_64-pc-windows-msvc"]' || '["aarch64-apple-darwin","x86_64-apple-darwin","aarch64-pc-windows-msvc","x86_64-pc-windows-msvc","aarch64-unknown-linux-gnu","x86_64-unknown-linux-gnu"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -48,15 +59,36 @@ jobs:
       - name: Bibliotecas de Linux
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils file xvfb dbus-x11
+      # ring compila su ensamblador ARM64 de Windows con clang, no con MSVC.
+      - name: Clang para Windows ARM64
+        if: matrix.target == 'aarch64-pc-windows-msvc'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command clang -ErrorAction SilentlyContinue)) {
+            $bin = "$env:ProgramFiles\LLVM\bin"
+            if (-not (Test-Path "$bin\clang.exe")) { throw "Falta clang: ring no se puede compilar para ARM64" }
+            $bin | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          }
       - run: pnpm install --frozen-lockfile
 
       - name: Empaquetar sin firma de distribución
         if: ${{ !inputs.firmar || runner.os == 'Linux' }}
-        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            macOS) bash scripts/build-mac.sh ${{ matrix.target }} $MAS ;;
+            Linux) pnpm tauri build --target ${{ matrix.target }} --bundles deb,appimage ;;
+            *) pnpm tauri build --target ${{ matrix.target }} --bundles nsis $MAS ;;
+          esac
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.actualizar && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.actualizar && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
       - name: Empaquetar, firmar y notarizar en macOS
         if: ${{ inputs.firmar && runner.os == 'macOS' }}
-        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        run: bash scripts/build-mac.sh ${{ matrix.target }} $MAS
         env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.actualizar && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.actualizar && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -77,9 +109,11 @@ jobs:
           $config = Join-Path $env:RUNNER_TEMP "firma.json"
           @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = "sha256"; timestampUrl = "http://timestamp.digicert.com" } } } |
             ConvertTo-Json -Depth 5 | Set-Content $config
-          pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config $config
+          pnpm tauri build --target ${{ matrix.target }} --bundles nsis --config $config ${{ env.MAS }}
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
         env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.actualizar && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.actualizar && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
           WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
 

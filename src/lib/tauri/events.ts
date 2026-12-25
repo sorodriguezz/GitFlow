@@ -17,5 +17,6 @@ const on =
 export const onMenuAction = on<MenuAction>("menu:action");
 export const onRepoChanged = on<RepoChange>("repo:changed");
 export const onGitProgress = on<GitProgress>("git:progress");
+export const onUpdateProgress = on<{ done: number; total: number | null }>("update:progress");
 export const onActivity = on<ActivityEntry>("activity");
 export const onAutofetchFailed = on<{ repoPath: string; error: string }>("autofetch:failed");

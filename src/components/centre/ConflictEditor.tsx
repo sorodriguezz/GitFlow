@@ -6,6 +6,7 @@ import { CentreHead } from "./CentreHead";
 import { BinaryDiff } from "../diff/BinaryDiff";
 import { linesOf, parseConflicts, settle, type Choice, type ConflictBlock } from "../../lib/conflictMarkers";
 import * as git from "../../lib/tauri/commands";
+import { useUnfinished } from "../../lib/unfinished";
 import { useLoaded } from "../../lib/useLoaded";
 import { complain } from "../../state/actions";
 import { confirmAction } from "../../state/confirmStore";
@@ -45,6 +46,7 @@ export function ConflictEditor({ file }: { file: string }) {
     const found = parseConflicts(merged.data).find((one) => same(one, "ours") && same(one, "theirs"));
     return found?.base ? linesOf(merged.data, found.base) : null;
   };
+  useUnfinished(text !== null && !!data && text !== (data.working ?? data.ours ?? ""));
   const total = useRef(0);
   total.current = Math.max(total.current, blocks.length);
   const current: ConflictBlock | undefined = blocks[Math.min(at, blocks.length - 1)];

@@ -1,7 +1,7 @@
 {
   "name": "gitflow-desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "packageManager": "pnpm@11.5.0",
@@ -24,6 +24,7 @@
     "clippy": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --features test-bridge -- -D warnings",
     "notices": "node scripts/third-party.mjs",
     "notices:check": "node scripts/third-party.mjs --check",
+    "release": "node scripts/release.mjs",
     "artifacts": "node scripts/artifacts.mjs",
     "smoke": "node scripts/smoke.mjs",
     "tauri": "node scripts/tauri.mjs"

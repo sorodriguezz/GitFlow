@@ -92,6 +92,12 @@ impl Activity {
         (self.listener)(entry);
     }
 
+    /// Whether something somebody asked for is still being done.
+    pub fn busy(&self) -> bool {
+        let entries = self.entries.lock().unwrap_or_else(|p| p.into_inner());
+        entries.iter().any(|e| e.status == "running" && !e.automatic)
+    }
+
     /// Newest first.
     pub fn list(&self, repo_path: Option<&str>) -> Vec<Entry> {
         let entries = self.entries.lock().unwrap_or_else(|p| p.into_inner());
@@ -146,7 +152,13 @@ mod tests {
         let error = log.finish(entry, Some("GIT_REMOTE: auth\nfatal: https://ana:hunter2x@h.example/a")).unwrap();
         let kept = log.list(Some("/r"));
         assert_eq!((kept.len(), told.load(Ordering::Relaxed), kept[0].status.as_str()), (1, 2, "failed"));
+        assert!(!log.busy());
         assert!(!error.contains("hunter2x") && !format!("{kept:?}").contains("hunter2x"));
+        let (own, timer) = (log.start("/r", "push", None, false), log.start("/r", "fetch", None, true));
+        assert!(log.busy());
+        log.finish(own, None);
+        assert!(!log.busy(), "the automatic fetch keeps nobody waiting");
+        log.finish(timer, None);
         for _ in 0..600 {
             log.finish(log.start("/r", "stage", None, false), None);
         }

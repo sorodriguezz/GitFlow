@@ -1,0 +1,33 @@
+name: Reintentar
+
+# Lo lanza «Publicar» cuando GitHub no le dio una máquina: una ejecución no puede relanzarse a sí misma.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Número de la ejecución que se relanza
+        type: string
+        required: true
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    name: Relanzar lo que no llegó a empezar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run }}
+    steps:
+      - run: |
+          gh run watch "$RUN" --interval 15 > /dev/null || true
+          # Si mientras tanto se subió otra cosa, esa ejecución es la que cuenta.
+          if [ "$(gh run view "$RUN" --json headSha --jq .headSha)" != "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" ]; then
+            echo "main ya va por otro commit: no se relanza"
+            exit 0
+          fi
+          gh run rerun "$RUN" --failed

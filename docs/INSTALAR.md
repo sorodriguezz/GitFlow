@@ -3,7 +3,9 @@
 GitFlow necesita **Git 2.30 o posterior** en tu equipo. No necesita Node, Rust ni CodeFlow.
 
 Los paquetes no están firmados con una identidad de desarrollador, y por eso tu sistema avisará la primera vez. Para
-comprobar que el tuyo no cambió por el camino, compara su SHA-256 con el del archivo `SHA256SUMS_…`.
+comprobar que el tuyo no cambió por el camino, compara su SHA-256 con el del archivo `SHA256SUMS`.
+
+Los de Mac y Windows están en la [última versión](https://github.com/sorodriguezz/GitFlow/releases/latest).
 
 ## Mac
 
@@ -24,6 +26,8 @@ Si no tienes Git, macOS ofrece instalarlo al escribir `git` en Terminal. Requier
 
 ## Linux
 
+Sus paquetes no van en las versiones: salen de lanzar **Empaquetar** o de [compilarlos](DESARROLLO.md#los-seis-destinos).
+
 | Tu equipo | Ubuntu, Debian | Otra distribución |
 | --- | --- | --- |
 | AMD o Intel de 64 bits | `…_linux_x64.deb` | `…_linux_x64.AppImage` |
@@ -42,11 +46,22 @@ El paquete se llama `gitflow-desktop` y no toca las herramientas `git-flow`, si 
 
 ## Windows
 
-Aún no hay instaladores hechos: se generan en GitHub Actions ([cómo](DESARROLLO.md#los-seis-destinos)). Son
-`…_windows_x64-setup.exe` y `…_windows_arm64-setup.exe`. No piden permisos de administrador. Si SmartScreen avisa, elige **Más información ›
-Ejecutar de todas formas**. Necesitas [Git para Windows](https://git-scm.com/download/win).
+| Tu equipo | Archivo |
+| --- | --- |
+| AMD o Intel de 64 bits | `GitFlow_…_windows_x64-setup.exe` |
+| ARM de 64 bits | `GitFlow_…_windows_arm64-setup.exe` |
+
+No pide permisos de administrador. Si SmartScreen avisa, elige **Más información › Ejecutar de todas formas**. Necesitas [Git para Windows](https://git-scm.com/download/win).
 
 **Quitar:** Configuración › Aplicaciones › GitFlow.
+
+## Las versiones nuevas
+
+En Mac y Windows, GitFlow mira en GitHub si hay una al abrirse y cada seis horas. Si la hay, aparece un botón arriba a la derecha:
+al pulsarlo se descarga, se instala y GitFlow vuelve a abrirse. Antes de eso no se descarga nada. Se puede apagar, o buscar
+a mano, en **Ajustes › Acerca de**.
+
+En Linux se instala la nueva encima.
 
 ## Al quitarla
 

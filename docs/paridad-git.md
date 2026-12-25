@@ -250,6 +250,7 @@ de destino existe y que algo de la interfaz lo usa.
 | Copiar un commit como parche y aplicar uno copiado | `patch_text`, `paste_patch` | Menú del commit; menú Repositorio; pegar sobre la ventana | U patch.rs · A third |
 | Rebasar solo lo que falta cuando lo de abajo se unió por squash | `rebase_scope`, `rebase_onto` | Plan de rebase | U scope.rs, rebase.rs · A fourth |
 | Crear los commits que trae un parche, con su autor y mensaje | `commit_patch` | Aplicar un parche, de un archivo o copiado | U patch.rs · A fourth |
+| Ponerse al día con una versión nueva, sin cortar lo que esté en marcha | `update_check`, `update_download`, `update_install`, `hold_open` | Arriba a la derecha; Ajustes → Acerca de | U updateStore.test.ts, activity.rs · A updates |
 
 ## Interfaz
 

@@ -31,6 +31,7 @@ import { useProfileStore } from "./state/profileStore";
 import { useRepoStore } from "./state/repoStore";
 import { useThemeStore } from "./state/themeStore";
 import { errorText, pushErrorToast } from "./state/toastStore";
+import { startUpdates } from "./state/updateStore";
 import { activePath, useActivePath, useUiStore } from "./state/uiStore";
 
 const SettingsDialog = lazy(() => import("./components/settings/SettingsDialog").then((m) => ({ default: m.SettingsDialog })));
@@ -97,12 +98,14 @@ export function App() {
     // The menu is answered from now on.
     void listening.then(() => (document.documentElement.dataset.ready = ""));
     const live = startLive();
+    const updates = startUpdates(!useUiStore.getState().single);
     const pasted = onPatchPasted((text) => {
       const path = activePath();
       if (path && !useUiStore.getState().page) void applyPatch(path, text);
     });
     return () => {
       live();
+      updates();
       pasted();
       void listening.then((stop) => stop());
     };

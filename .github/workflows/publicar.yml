@@ -1,0 +1,103 @@
+name: Publicar
+
+# Cada vez que se sube algo a main se comprueba. Si además trae una versión nueva (`pnpm release X.Y.Z`), se
+# compila para macOS y Windows, en ARM y en x64, y se publica con lo que necesita una aplicación instalada para
+# actualizarse. La etiqueta y la versión se crean al final y de una vez: si algo falla antes, no queda nada a
+# medias y basta con volver a lanzar la ejecución. Si lo que falló es que GitHub no tenía una máquina libre, se
+# relanza sola.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicacion
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: ¿Hay versión nueva?
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: plan
+        run: node scripts/release.mjs plan
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+
+  verify:
+    name: Verificación
+    uses: ./.github/workflows/verificar.yml
+
+  build:
+    name: Paquetes
+    needs: plan
+    if: needs.plan.outputs.publish == 'true' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/empaquetar.yml
+    with:
+      actualizar: true
+      # Con certificados de Apple y de Windows en los secretos (docs/DESARROLLO.md#firmar), pon a «true» la variable FIRMAR.
+      firmar: ${{ vars.FIRMAR == 'true' }}
+    secrets: inherit
+
+  publish:
+    name: Publicar
+    needs: [plan, verify, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: gitflow-*
+          path: paquetes
+      - name: Reunir los paquetes y escribir latest.json
+        run: |
+          mkdir salida
+          cat $(find paquetes -name 'SHA256SUMS_*' | sort) > salida/SHA256SUMS
+          find paquetes -type f ! -name 'SHA256SUMS_*' -exec mv -t salida {} +
+          (cd salida && sha256sum --check --strict SHA256SUMS)
+          node scripts/release.mjs manifest "$TAG" "$GITHUB_REPOSITORY" salida
+          rm salida/*.sig
+          ls -l salida
+      - name: Publicar la versión
+        run: >-
+          gh release create "$TAG" salida/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest
+          --title "GitFlow ${TAG#v}" --generate-notes --notes-file .github/release-notes.md
+
+  # GitHub tiene pocos Mac ARM: si no da uno en unos quince minutos, anula ese trabajo sin empezarlo. No es un
+  # fallo del código, así que se vuelve a pedir, hasta cuatro veces. Lo que ya terminó bien no se repite.
+  retry:
+    name: ¿Faltó una máquina?
+    needs: [verify, build]
+    if: >-
+      always() && github.run_attempt < 5 &&
+      (needs.verify.result != 'success' || (needs.build.result != 'success' && needs.build.result != 'skipped'))
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          if bash scripts/no-machine.sh "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"; then
+            gh workflow run reintentar.yml --ref main -f run="$GITHUB_RUN_ID"
+          fi

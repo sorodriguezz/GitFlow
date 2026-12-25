@@ -473,6 +473,8 @@ pub struct AppInfo {
     arch: &'static str,
     data_dir: String,
     git: crate::gitexe::GitInfo,
+    /// This build can replace itself with a newer one.
+    updates: bool,
 }
 
 #[tauri::command]
@@ -484,6 +486,7 @@ pub async fn app_info(app: AppHandle) -> Result<AppInfo, String> {
             arch: std::env::consts::ARCH,
             data_dir: crate::paths::data_dir().to_string_lossy().into_owned(),
             git: crate::gitexe::info(),
+            updates: crate::updates::enabled(),
         })
     })
     .await

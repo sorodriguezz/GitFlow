@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useShortcutChord } from "../../lib/useShortcutHint";
 import { useT } from "../../state/languageStore";
 import { useUiStore } from "../../state/uiStore";
+import { UpdateButton } from "./UpdateButton";
 
 const OUTLINED =
   "flex h-7 shrink-0 items-center gap-2 rounded-lg px-2.5 text-[12px] shadow-[inset_0_0_0_1px_var(--cf-border-strong)] hover:bg-[var(--cf-hover)]";
@@ -27,6 +28,7 @@ export function TopBar() {
         <span className="truncate text-[var(--cf-text-muted)]">{t("palette.short")}</span>
         {chord && <span className="ml-auto text-[var(--cf-text-muted)]">{chord}</span>}
       </button>
+      <UpdateButton className="-mr-[72px] justify-self-end" />
     </header>
   );
 }

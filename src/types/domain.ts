@@ -66,6 +66,8 @@ export interface AppInfo {
   arch: string;
   dataDir: string;
   git: GitInfo;
+  /** This build can replace itself with a newer one. */
+  updates: boolean;
 }
 
 export interface Snapshot {

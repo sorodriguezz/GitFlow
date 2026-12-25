@@ -70,6 +70,16 @@ for (const [folder, ending] of { macos: [["dmg", ".dmg"]], linux: [["deb", ".deb
   const name = `GitFlow_${version}_${os}_${arch}${ending}`;
   copyFileSync(join(dir, file), join(out, name));
   made.push(name);
+  // On Windows an installed app updates itself with the installer: it is signed when that was asked for.
+  if (existsSync(join(dir, `${file}.sig`))) copyFileSync(join(dir, `${file}.sig`), join(out, `${name}.sig`));
+}
+// On a Mac, with the application alone (`tauri.release.json`).
+const update = join(release, "bundle/macos/GitFlow.app.tar.gz");
+if (os === "macos" && existsSync(`${update}.sig`)) {
+  const name = `GitFlow_${version}_${os}_${arch}.app.tar.gz`;
+  copyFileSync(update, join(out, name));
+  copyFileSync(`${update}.sig`, join(out, `${name}.sig`));
+  made.push(name);
 }
 const sums = made.map((file) => `${createHash("sha256").update(readFileSync(join(out, file))).digest("hex")}  ${file}`);
 writeFileSync(join(out, `SHA256SUMS_${os}_${arch}.txt`), `${sums.join("\n")}\n`);

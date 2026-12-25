@@ -8,6 +8,7 @@ import { CentreHead } from "./CentreHead";
 import { errorCode } from "../../lib/errors";
 import { DRAG_THRESHOLD, setDragCursor } from "../../lib/pointerDrag";
 import { ACTIONS, firstTouched, move, outcome, toRows, toSteps, type PlanRow, type RebaseAction } from "../../lib/rebasePlan";
+import { useUnfinished } from "../../lib/unfinished";
 import * as git from "../../lib/tauri/commands";
 import { complain, parkFirst } from "../../state/actions";
 import { useT } from "../../state/languageStore";
@@ -49,6 +50,7 @@ export function RebasePlan({ base, onto }: { base: string; onto: string | null }
     void git.listUnpushedCommits(path).then((commits) => setLocal(new Set(commits.map((one) => one.id))), () => setLocal(null));
   }, [path, head, upstream]);
   useEffect(() => list.current?.focus(), [rows === null]);
+  useUnfinished(!!rows && firstTouched(rows) >= 0);
 
   const branch = snapshot?.status.current_branch ?? "HEAD";
   const title = t("rebase.planTitle", { branch });

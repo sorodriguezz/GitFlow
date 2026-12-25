@@ -4,6 +4,7 @@
 
 - **Windows.** El código está preparado y el flujo de GitHub Actions, escrito, pero no se ha compilado ni ejecutado ahí. El
   estado por sistema está en [PLATAFORMAS.md](PLATAFORMAS.md).
+- **Actualizarse desde GitHub.** Se probó en Mac con un servidor local y paquetes firmados. Falta con una versión publicada, y en Windows.
 - **Git LFS y GPG.** No estaban en el equipo de pruebas. Con LFS se probó que se detecta y que se avisa si falta; la firma
   se probó con SSH.
 - **Servidores reales.** Las pruebas usan remotos locales. Autenticación, permisos y ramas protegidas se reconocen por el
@@ -19,7 +20,7 @@
 - **Los hooks, los filtros y la firma se respetan siempre.** No hay botón para saltarse un hook.
 - **Un rebase no aplana merges.** Si el rango tiene uno, no se puede planear y se explica.
 - **No se sigue la dirección de un submódulo** al abrir un repositorio: se inicializa cuando se pide.
-- **No hay actualización automática.** Una versión nueva se instala encima.
+- **En Linux no se actualiza sola**, ni sus paquetes van en las versiones publicadas. La nueva se instala encima.
 
 ## Conviene saber
 

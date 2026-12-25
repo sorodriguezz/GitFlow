@@ -7,6 +7,8 @@ import { AccentPicker, ModePicker } from "../common/LookPicker";
 import { Checkbox } from "../common/Checkbox";
 import { Segmented } from "../common/Segmented";
 import { Select } from "../common/Select";
+import { Spinner } from "../common/Spinner";
+import { UpdateButton } from "../shell/UpdateButton";
 import { chordLabel } from "../../lib/keys";
 import type { TextKey } from "../../lib/i18n/texts";
 import { SHORTCUT_LIST, bindingsOf } from "../../lib/shortcuts";
@@ -16,6 +18,7 @@ import { useLanguageStore, useT } from "../../state/languageStore";
 import { useProfileStore } from "../../state/profileStore";
 import { patch, setPrefs, useRepoStore } from "../../state/repoStore";
 import { pushErrorToast, pushSuccessToast, pushWarningToast } from "../../state/toastStore";
+import { isAuto, setAuto, useUpdateStore } from "../../state/updateStore";
 import { nameOf, useActivePath, useUiStore, type SettingsSection } from "../../state/uiStore";
 import type { AppInfo, EffectiveIdentity } from "../../types/domain";
 
@@ -279,12 +282,42 @@ function Shortcuts() {
   );
 }
 
+/** Nothing in a build that cannot replace itself. */
+function Updates() {
+  const t = useT();
+  const { enabled, version, checking, check } = useUpdateStore();
+  const auto = useProfileStore((s) => isAuto(s.settings.updates_auto));
+  const [looked, setLooked] = useState(false);
+  if (!enabled) return null;
+  return (
+    <Panel>
+      <div className="flex min-h-9 items-center gap-3">
+        <div className="min-w-0 flex-1" aria-live="polite">
+          <Title>{t("update.title")}</Title>
+          {(version || looked) && <p className={NOTE}>{version ? t("update.found", { version }) : t("update.none")}</p>}
+        </div>
+        {version
+          ? <UpdateButton />
+          : <button type="button" disabled={checking} className={buttonClass({ size: "sm" })} onClick={() => { setLooked(false); void check(false).then(setLooked); }}>{checking && <Spinner size={12} />}{t("update.check")}</button>}
+      </div>
+      <label className="mt-2 flex cursor-pointer items-start gap-2.5 border-t border-[var(--cf-border)] pt-2.5">
+        <Checkbox className="mt-0.5" checked={auto} onChange={(on) => void setAuto(on).catch(pushErrorToast)} />
+        <span>
+          <span className="block text-[12.5px]">{t("update.auto")}</span>
+          <span className={`${NOTE} block`}>{t("update.autoHint")}</span>
+        </span>
+      </label>
+    </Panel>
+  );
+}
+
 function About() {
   const t = useT();
   const [info] = useAppInfo();
   return (
     <>
       <SettingsHeader title="GitFlow" hint={info ? `${info.version} · ${info.os} ${info.arch}` : "…"} />
+      <Stack>
       <Panel>
         <p className={NOTE}>{t("about.what")}</p>
         {info && (
@@ -296,6 +329,8 @@ function About() {
           </>
         )}
       </Panel>
+        <Updates />
+      </Stack>
     </>
   );
 }

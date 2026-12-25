@@ -77,18 +77,25 @@ It carries no browser inside: it uses the one your system has. Measured on a Mac
 
 - Your repositories stay where they are. Uninstalling GitFlow doesn't touch them.
 - Passwords and keys stay in your system, where Git looks for them. GitFlow doesn't store them.
-- It only connects to your remotes, and only when you ask. It sends no statistics and doesn't look for updates.
+- It only connects to your remotes, and only when you ask. It sends no statistics.
+- On Mac and Windows it asks GitHub whether there is a new version. It sends nothing of yours, and you can turn it off in
+  **Settings › About**.
 
 ## Install
 
-You need [Git](https://git-scm.com/downloads) 2.30 or later.
+You need [Git](https://git-scm.com/downloads) 2.30 or later. Get the package for your system from the
+[latest version](https://github.com/sorodriguezz/GitFlow/releases/latest).
 
 | System | Package |
 |---|---|
-| Mac with an Apple chip | `GitFlow_0.1.0_macos_arm64.dmg` |
-| Mac with Intel | `GitFlow_0.1.0_macos_x64.dmg` |
-| Linux | `.deb` or `.AppImage`, `arm64` or `x64` |
-| Windows | Not yet: they [can be built](docs/DESARROLLO.md#los-seis-destinos), but haven't been tried |
+| Mac with an Apple chip | `GitFlow_…_macos_arm64.dmg` |
+| Mac with Intel | `GitFlow_…_macos_x64.dmg` |
+| Windows | `GitFlow_…_windows_x64-setup.exe` |
+| Windows on ARM | `GitFlow_…_windows_arm64-setup.exe` |
+| Linux | Not among the releases: [build it](docs/DESARROLLO.md#los-seis-destinos) |
+
+**It keeps up to date** on Mac and Windows. When there is a new version a button appears at the top right: press it and GitFlow
+downloads it, installs it and opens again. It only accepts versions signed by GitFlow.
 
 The packages don't carry a distribution signature yet, so your system asks the first time. [How to install it, step by
 step](docs/INSTALAR.md) and [where it has been tried](docs/PLATAFORMAS.md) (in Spanish).

@@ -19,6 +19,7 @@ mod services;
 mod test_bridge;
 pub mod tools;
 pub mod trust;
+mod updates;
 pub mod watcher;
 mod web_chrome;
 mod windows;
@@ -84,12 +85,15 @@ pub fn run() {
     let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Found::default())
         .setup(prepare)
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::Destroyed = event {
                 let services = window.state::<services::Services>();
                 services.closed(None, window.label());
                 services.watchers.release(window.label());
+                services.hold(window.label(), false);
             }
         })
         .on_menu_event(|app, event| {
@@ -259,6 +263,10 @@ pub fn run() {
             commands::profile::clear_activity,
             commands::profile::preview_codeflow,
             commands::profile::import_codeflow,
+            updates::update_check,
+            updates::update_download,
+            updates::update_install,
+            updates::hold_open,
             menu::set_menu_language,
             web_chrome::paste_into_page,
         ])

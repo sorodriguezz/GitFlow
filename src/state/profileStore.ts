@@ -5,7 +5,7 @@ import type { Repo, Workspace } from "../types/domain";
 /** The settings this app writes, by name. They are kept as text. */
 export type SettingKey =
   | "language" | "theme" | "accent" | "active_workspace" | "tabs" | "layout" | "columns" | "diff" | "autofetch"
-  | "git_path" | "discard_copy" | "welcomed";
+  | "git_path" | "discard_copy" | "welcomed" | "updates_auto";
 
 /** What a new workspace is painted with, in turn. */
 export const COLORS = ["#2dd4bf", "#60a5fa", "#f472b6", "#fbbf24", "#a78bfa", "#34d399", "#fb7185", "#38bdf8"];

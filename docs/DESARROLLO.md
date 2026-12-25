@@ -71,15 +71,45 @@ node scripts/smoke.mjs <ruta del ejecutable>
 Lo abre y lo cierra dos veces con datos aparte, y le pide `--self-check`: que ese mismo ejecutable cree un repositorio,
 prepare una línea de dos, confirme, publique en un remoto local y traiga cambios.
 
-`.github/workflows/empaquetar.yml` hace todo lo anterior en los seis destinos, cada uno en su arquitectura. Se lanza a mano y
-deja los instaladores como artefactos de la ejecución. No publica. `verificar.yml` corre las pruebas en los tres sistemas.
+En GitHub Actions:
+
+| Flujo | Cuándo | Qué hace |
+| --- | --- | --- |
+| `verificar.yml` | En cada PR y antes de publicar | Las pruebas, en los tres sistemas |
+| `empaquetar.yml` | A mano, o desde «Publicar» | Compila cada destino en su arquitectura, lo instala, lo usa y lo quita |
+| `publicar.yml` | En cada subida a `main` | Si trae una versión nueva, publica Mac y Windows, en ARM y en x64 |
+| `reintentar.yml` | Lo lanza «Publicar» | Relanza lo que no empezó porque GitHub no tenía una máquina libre |
 
 El DMG usa Finder para colocar los iconos. En una sesión remota sin escritorio, `CI=true` lo evita.
+
+## Publicar una versión
+
+```
+pnpm release 0.2.0     # escribe la versión en los tres archivos que la llevan
+```
+
+Súbelo a `main` y el resto es automático. La versión se publica al final y de una vez: si algo falla antes, no queda nada a medias
+y basta con relanzar la ejecución. La primera subida publica la versión que traiga `package.json`. Subir algo sin cambiar la
+versión solo corre las pruebas.
+
+El repositorio debe seguir siendo **público**: la aplicación busca ahí las versiones, sin cuenta.
+
+### La clave de las actualizaciones
+
+GitFlow solo instala una versión si la firmó esta clave. La mitad pública está en `src-tauri/tauri.conf.json`. La privada está
+en `~/.tauri/gitflow.key`, fuera del proyecto y sin contraseña.
+
+- **Guarda una copia en un lugar seguro.** Si se pierde, las aplicaciones ya instaladas no aceptarán ninguna versión nueva y habrá
+  que instalarla a mano.
+- **No la subas al repositorio.** Quien la tenga puede publicar versiones que la aplicación aceptaría.
+
+GitHub la necesita como el secreto `TAURI_SIGNING_PRIVATE_KEY`. Sin él, «Publicar» se detiene y lo dice.
 
 ## Firmar
 
 Los paquetes salen sin firma de distribución; los de Mac llevan una firma local (`-`) que solo evita que el sistema los dé por
-dañados. Para firmarlos, guarda estos secretos en el repositorio de GitHub y lanza **Empaquetar** con «firmar»:
+dañados. Para firmarlos, guarda estos secretos en el repositorio de GitHub y lanza **Empaquetar** con «firmar». Para que se
+firmen también las versiones que se publican, crea la variable `FIRMAR` con el valor `true`:
 
 - macOS: `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`.
 - Windows: `WINDOWS_CERTIFICATE` (el `.pfx` en base64) y `WINDOWS_CERTIFICATE_PASSWORD`.

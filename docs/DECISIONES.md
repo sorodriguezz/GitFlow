@@ -12,7 +12,15 @@ Qué se decidió al separar GitFlow de CodeFlow y por qué. Lo que se conserva, 
   `gitflow-desktop` (`tauri.linux.conf.json`): Tauri lo habría llamado `git-flow`, igual que el de Debian.
 - **Datos propios.** Una carpeta y una base SQLite que no son las de CodeFlow. Guardan espacios, repositorios,
   preferencias, borradores, actividad y a qué repositorios se les dio confianza. Nunca objetos de Git ni credenciales.
-- **Sin telemetría ni descargas.** Traer cambios cada cierto tiempo viene apagado.
+- **Sin telemetría.** Traer cambios cada cierto tiempo viene apagado. Por su cuenta solo pregunta si hay una versión nueva, y se
+  apaga en Ajustes → Acerca de.
+- **Se actualiza con permiso, como APIFlow y DBFlow.** Al abrir y cada seis horas lee `latest.json` de la última versión
+  publicada en GitHub, sin enviar nada del usuario. Nada se descarga hasta pulsar el botón. Solo se instala lo que lleva la
+  firma de la clave del proyecto, y para esa misma versión. Las compilaciones de desarrollo no se actualizan.
+- **Actualizar no corta nada.** Con una operación de Git en marcha se niega, y desde ese momento no deja empezar otra. Si hay un
+  conflicto o un plan de rebase sin aplicar, en cualquier ventana, pregunta antes de perderlo.
+- **La versión se publica de una vez.** La etiqueta y los paquetes de todos los sistemas aparecen juntos, al final y solo si todo
+  pasó. Así una aplicación instalada nunca lee una versión a la que le falta su sistema.
 - **`GITFLOW_DATA_DIR`** lleva la aplicación a otra carpeta. Lo usan las pruebas y sirve para una copia portátil.
 
 ## Interfaz

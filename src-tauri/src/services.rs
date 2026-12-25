@@ -1,7 +1,7 @@
 //! What the windows share: the database, the log of what was done, the watchers and the automatic
 //! fetch. And the two ways a command runs — [`read`] and [`write`] — so that each says only what it does.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -23,11 +23,15 @@ pub struct Services {
     /// The repositories open in a window, for the automatic fetch.
     open: Mutex<HashMap<String, Timer>>,
     pub offline: AtomicBool,
+    /// This version is making way for the next: nothing new is started.
+    leaving: AtomicBool,
+    /// The windows with something started that closing would lose.
+    held: Mutex<HashSet<String>>,
 }
 
 #[derive(Default)]
 struct Timer {
-    windows: std::collections::HashSet<String>,
+    windows: HashSet<String>,
     last: Option<Instant>,
     failures: u32,
     running: bool,
@@ -61,6 +65,8 @@ impl Services {
             searches: Mutex::default(),
             open: Mutex::default(),
             offline: AtomicBool::new(false),
+            leaving: AtomicBool::new(false),
+            held: Mutex::default(),
         }
     }
 
@@ -79,10 +85,46 @@ impl Services {
         });
     }
 
+    pub fn hold(&self, window: &str, unfinished: bool) {
+        let mut held = self.held.lock().unwrap_or_else(|p| p.into_inner());
+        if unfinished {
+            held.insert(window.to_string());
+        } else {
+            held.remove(window);
+        }
+    }
+
+    /// Stops anything new from starting, if the app can be closed now without cutting anything short.
+    pub fn leave(&self, lose: bool) -> Result<(), String> {
+        if !lose && !self.held.lock().unwrap_or_else(|p| p.into_inner()).is_empty() {
+            return Err("UPDATE_UNFINISHED: ".into());
+        }
+        // Said before looking: whoever starts writes it down first and looks at this after, so one of
+        // the two always sees the other.
+        self.leaving.store(true, Ordering::SeqCst);
+        if self.activity.busy() {
+            self.stay();
+            return Err("UPDATE_BUSY: ".into());
+        }
+        Ok(())
+    }
+
+    pub fn stay(&self) {
+        self.leaving.store(false, Ordering::SeqCst);
+    }
+
+    /// For what is about to start, once it is in the log.
+    pub fn staying(&self) -> Result<(), String> {
+        if self.leaving.load(Ordering::SeqCst) {
+            return Err("UPDATE_LEAVING: ".into());
+        }
+        Ok(())
+    }
+
     /// The repositories whose turn has come: trusted, asked for, and not failing over and over.
     fn due(&self) -> Vec<String> {
         const AT_ONCE: usize = 2;
-        if self.offline.load(Ordering::Relaxed) {
+        if self.offline.load(Ordering::Relaxed) || self.leaving.load(Ordering::SeqCst) {
             return vec![];
         }
         let default: u64 = self.db.setting("autofetch").and_then(|v| v.parse().ok()).unwrap_or(0);
@@ -188,11 +230,11 @@ pub async fn write<T: Send + 'static>(
                 }
             })
         };
-        let result = {
+        let result = services.staying().and_then(|_| {
             let _all = (lock == Lock::All).then(|| crate::git::write_lock(&repo_path));
             let _own = (lock == Lock::Index).then(|| crate::git::index_lock(&repo_path));
             f(&repo_path, &sink)
-        };
+        });
         match result {
             Ok(value) => {
                 services.activity.finish(entry, None);

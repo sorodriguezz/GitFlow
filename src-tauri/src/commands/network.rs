@@ -31,7 +31,10 @@ pub async fn git_clone(
                 let _ = app.emit("git:progress", of);
             }
         });
-        let result = remote::clone(&sink, &url, &dest, recursive, depth).and_then(|_| services.db.trust(&dest));
+        let result = services
+            .staying()
+            .and_then(|_| remote::clone(&sink, &url, &dest, recursive, depth))
+            .and_then(|_| services.db.trust(&dest));
         match services.activity.finish(entry, result.as_ref().err().map(String::as_str)) {
             Some(error) => Err(error),
             None => Ok(dest),

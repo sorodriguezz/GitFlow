@@ -40,6 +40,10 @@ export const setGitIdentity = (name: string, email: string): Promise<void> => in
 export const setRepoGitIdentity = (repoPath: string, name: string, email: string): Promise<void> => invoke("set_repo_git_identity", { repoPath, name, email });
 export const appInfo = (): Promise<D.AppInfo> => invoke("app_info");
 export const chooseGit = (path: string | null = null): Promise<D.GitInfo> => invoke("choose_git", { path });
+export const updateCheck = (): Promise<string | null> => invoke("update_check");
+export const updateDownload = (): Promise<void> => invoke("update_download");
+export const updateInstall = (lose: boolean): Promise<void> => invoke("update_install", { lose });
+export const holdOpen = (unfinished: boolean): Promise<void> => invoke("hold_open", { unfinished });
 export const setOnline = (online: boolean): Promise<void> => invoke("set_online", { online });
 export const listActivity = (repoPath: string | null = null): Promise<D.ActivityEntry[]> => invoke("list_activity", { repoPath });
 export const clearActivity = (): Promise<void> => invoke("clear_activity");
