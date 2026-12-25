@@ -18,14 +18,7 @@ const shot = async (name: string) => {
 const git = (args: string | string[], at = mine) => world.git(at, args) as string;
 const log = (rev: string) => git(`log --format=%s ${rev}`).split("\n");
 const at = (rev: string) => git(`rev-parse ${rev}`);
-const menuAt = (selector: string, text: string) =>
-  app.until(`«${text}» in ${selector}`, ({ selector, text }) => {
-    const el = [...document.querySelectorAll<HTMLElement>(selector)].find((one) => one.getClientRects().length > 0 && one.innerText.split("\n").some((line) => line.trim() === text));
-    if (!el) return false;
-    const box = el.getBoundingClientRect();
-    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: box.x + Math.min(200, box.width / 2), clientY: box.y + 10 }));
-    return true;
-  }, { selector, text }, 10_000);
+const menuAt = (selector: string, text: string) => app.menuOf(selector, text, "line");
 const shown = (rev: string) => inGraph(app, at(rev));
 const pick = async (...path: (string | RegExp)[]) => {
   for (const item of path) await app.click(item, { within: '[role="menu"]:not(:has([aria-expanded="true"]))' });

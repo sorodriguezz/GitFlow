@@ -19,13 +19,7 @@ const git = (args: string | string[]) => world.git(mine, args) as string;
 const log = (rev: string) => git(`log --format=%s ${rev}`).split("\n");
 const at = (rev: string) => git(`rev-parse ${rev}`);
 const branch = async (name: string, what: string | RegExp) => {
-  await app.until(`the branch ${name}`, (text) => {
-    const el = [...document.querySelectorAll<HTMLElement>('[data-refs] [role="treeitem"]')].find((one) => one.getClientRects().length > 0 && one.innerText.split("\n").some((line) => line.trim() === text));
-    if (!el) return false;
-    const box = el.getBoundingClientRect();
-    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: box.x + 40, clientY: box.y + 10 }));
-    return true;
-  }, name, 10_000);
+  await app.menuOf('[data-refs] [role="treeitem"]', name, "line");
   await app.click(what, { within: '[role="menu"]:not(:has([aria-expanded="true"]))' });
 };
 const said = (text: string) => app.until(`it to say «${text}»`, (text) => [...document.querySelectorAll('[role="status"], [role="alert"]')].some((one) => one.textContent?.includes(text)), text, 15_000);

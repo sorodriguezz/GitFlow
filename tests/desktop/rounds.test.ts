@@ -19,14 +19,7 @@ const shot = async (name: string) => {
 const git = (args: string | string[], at = line) => world.git(at, args) as string;
 const subjects = (at = line) => git("log --reverse --format=%s", at).split("\n");
 /** The menu of what `selector` finds with that text. */
-const menuAt = (selector: string, text = "") =>
-  app.until(`«${text}» in ${selector}`, ({ selector, text }) => {
-    const el = [...document.querySelectorAll<HTMLElement>(selector)].find((one) => one.getClientRects().length > 0 && one.innerText.includes(text));
-    if (!el) return false;
-    const box = el.getBoundingClientRect();
-    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: box.x + Math.min(400, box.width / 2), clientY: box.y + 10 }));
-    return true;
-  }, { selector, text });
+const menuAt = (selector: string, text = "") => app.menuOf(selector, text);
 const pick = async (...path: (string | RegExp)[]) => {
   for (const item of path) await app.click(item, { within: '[role="menu"]:not(:has([aria-expanded="true"]))' });
 };

@@ -91,7 +91,16 @@ export class App {
   rightClick = (x: number, y: number) => this.ask<{ emptied: number; menu: boolean }>("right_click", { x, y });
   /** ⌘V through the application menu, with a clipboard of the suite's own (macOS). */
   paste = (text: string) => this.ask<{ key: string; enabled: boolean }>("paste", { text });
-  resize = (width: number, height: number) => this.ask<null>("resize", { width, height });
+  /** Elsewhere than on macOS the page is told later, and what is open then closes. A screen with less room
+   *  than that leaves the window as large as it can. */
+  async resize(width: number, height: number): Promise<void> {
+    await this.ask<null>("resize", { width, height });
+    await this.eval(async ({ width, height }) => {
+      const nap = (ms: number) => new Promise((done) => setTimeout(done, ms));
+      for (const end = Date.now() + 1_500; Date.now() < end && (Math.abs(innerWidth - width) > 2 || Math.abs(innerHeight - height) > 2); ) await nap(30);
+      await nap(120);
+    }, { width, height });
+  }
 
   /** Hears the backend's events from here, through a listener of the page's. */
   async relay(events: string[], listener: (event: Event) => void): Promise<void> {
@@ -121,7 +130,7 @@ export class App {
       // A question asked while the page is being replaced is never answered.
       const unanswered = new Promise<false>((done) => setTimeout(() => done(false), 1_500));
       if (await Promise.race([asked().catch(() => false), unanswered])) return;
-      if (Date.now() > end) throw new Error(`waited ${ms} ms for: ${what}\n${await this.text()}`);
+      if (Date.now() > end) throw new Error(`waited ${ms} ms for: ${what}\n${await this.text()}\nalerts: ${await this.eval(() => (window as unknown as { __alerts?: string[] }).__alerts?.slice(-3).join(" | ") || "none")}`);
       await new Promise((done) => setTimeout(done, 40));
     }
   }
@@ -153,15 +162,29 @@ export class App {
     await this.until(`a control named ${name}`, find, arg);
   }
 
+  /** Opens the menu of the first in sight of `selector` that has `text`: anywhere in it, as one of its lines,
+   *  or at its end. What moves the page closes a menu, as it should: it is open when it stays so. */
+  async menuOf(selector: string, text: string, how: "has" | "line" | "end" = "has"): Promise<void> {
+    await this.until(`the menu of «${text}» in ${selector}`, ({ selector, text, how }) => {
+      const now = window as unknown as { __menu?: { of: string; at: number } };
+      const of = `${selector}\n${text}`;
+      if (document.querySelector('[role="menu"]') && now.__menu?.of === of) return Date.now() - now.__menu.at > 120;
+      const el = [...document.querySelectorAll<HTMLElement>(selector)].find((one) => {
+        if (one.getClientRects().length === 0) return false;
+        if (how === "line") return one.innerText.split("\n").some((line) => line.trim() === text);
+        return how === "end" ? one.innerText.replace(/\s+/g, " ").trim().endsWith(text) : one.innerText.includes(text);
+      });
+      if (!el) return false;
+      const box = el.getBoundingClientRect();
+      now.__menu = { of, at: Date.now() };
+      el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: box.x + Math.min(200, box.width / 2), clientY: box.y + Math.min(10, box.height / 2) }));
+      return false;
+    }, { selector, text, how }, 10_000);
+  }
+
   /** Opens the menu of the row whose text ends with `name`, and picks from it, or from the list an entry opens. */
   async pickFrom(name: string, ...path: (string | RegExp)[]): Promise<void> {
-    await this.until(`the row ${name}`, (name) => {
-      const row = [...document.querySelectorAll<HTMLElement>('[role="treeitem"]')].find((one) => one.innerText.replace(/\s+/g, " ").trim().endsWith(name));
-      if (!row) return false;
-      const at = row.getBoundingClientRect();
-      row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: at.x + 40, clientY: at.y + 8 }));
-      return true;
-    }, name);
+    await this.menuOf('[role="treeitem"]', name, "end");
     // The list on top is the one with nothing open of its own.
     for (const item of path) await this.click(item, { within: '[role="menu"]:not(:has([aria-expanded="true"]))' });
   }
@@ -213,6 +236,12 @@ export async function launch(profile = newProfile(), env?: Record<string, string
   // The machine has a pointer too, and it may be resting over the window: only the one of the suite counts.
   await app.eval(() => {
     for (const type of ["pointermove", "pointerover", "pointerout", "mousemove", "mouseover", "mouseout"]) window.addEventListener(type, (event) => event.isTrusted && event.stopImmediatePropagation(), true);
+    // What went wrong is on screen for a while: a wait that ends in nothing tells it.
+    const alerts: string[] = [];
+    Object.assign(window, { __alerts: alerts });
+    new MutationObserver(() => {
+      for (const one of document.querySelectorAll('[role="alert"]')) if (one.textContent && alerts.at(-1) !== one.textContent) alerts.push(one.textContent);
+    }).observe(document.body, { childList: true, subtree: true });
     if (document.querySelector('[role="tooltip"]')) window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   });
   return app;
