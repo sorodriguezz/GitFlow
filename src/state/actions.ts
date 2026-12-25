@@ -10,7 +10,7 @@ import { translate as t } from "./languageStore";
 import { showPlan, type PlanNote, type PlanStep } from "./planStore";
 import { getSetting } from "./profileStore";
 import { ask, askName, type Anchor } from "./promptStore";
-import { patch, repoState, reveal, run, setPrefs } from "./repoStore";
+import { patch, repoState, reveal, run, setPrefs, settled } from "./repoStore";
 import { pushErrorToast, pushInfoToast, pushSuccessToast, pushWarningToast } from "./toastStore";
 import { carrying, inside, named, rewritten } from "./stack";
 import { useUiStore } from "./uiStore";
@@ -891,6 +891,8 @@ export async function step(path: string, action: SequencerAction, message: strin
 }
 
 export async function undo(path: string, redo = false): Promise<void> {
+  // Pressed twice in a row, the second is about what the first one leaves.
+  await settled(path, ["undo", "redo"]);
   const snapshot = snapshotOf(path);
   const plan = redo ? snapshot?.redo : snapshot?.undo;
   if (!plan) return void blocked(redo ? "undo.nothingToRedo" : "undo.nothing");

@@ -201,15 +201,31 @@ export function refresh(path: string, full = true): Promise<void> {
   return entry.done;
 }
 
+/** Waits for any of `ops` to end, and for what is being read: what is on show is then what they left. */
+export async function settled(path: string, ops: string[]): Promise<void> {
+  for (;;) {
+    const now = reading.get(path)?.done;
+    if (now) await now.catch(() => {});
+    else if (repoState(path)?.busy.some((op) => ops.includes(op))) await new Promise((done) => setTimeout(done, 30));
+    else return;
+  }
+}
+
 async function readOnce(path: string, full: boolean): Promise<void> {
   if (!full && repoState(path)?.snapshot) {
     const status = await git.getRepoStatus(path);
     patch(path, (now) => ({ snapshot: now.snapshot && { ...now.snapshot, status }, revision: now.revision + 1, behind: false }));
     return;
   }
+  // The first time, what is known is shown at once.
+  const first = !repoState(path)?.snapshot;
+  // After that the graph is read before, and both are shown together: with a commit made between one and
+  // the other, a row in sight would be of a state that says nothing of it, and so would its plans.
+  const graph = first ? null : await readGraph(path, true);
   const snapshot = await git.getSnapshot(path);
-  patch(path, (now) => ({ snapshot, revision: now.revision + 1, behind: false, ...settle(now, snapshot) }));
-  await loadGraph(path, true);
+  patch(path, (now) => ({ snapshot, revision: now.revision + 1, behind: false, ...settle(now, snapshot), ...graph?.(now) }));
+  if (first) await loadGraph(path, true);
+  else if (graph && repoState(path)?.search) void search(path);
 }
 
 /** What was on screen and is no longer there is let go; what is there is left as it was. */
@@ -238,13 +254,21 @@ let jumps = 0;
 const loads = new Map<string, number>();
 const asked = new Set<string>();
 
-/**
- * Loads the graph around what was in sight. With `unlessSame`, only when the refs have moved: the rows
- * are then others, and the commit that was at the top is put back where it was.
- */
+/** Loads the graph around what was in sight. With `unlessSame`, only when the refs have moved. */
 export async function loadGraph(path: string, unlessSame = false): Promise<void> {
+  const change = await readGraph(path, unlessSame);
+  if (!change) return;
+  patch(path, change);
+  if (repoState(path)?.search) void search(path);
+}
+
+/**
+ * What the graph becomes, or nothing when it stays as it is or another reading has begun. The rows are
+ * others, and the commit that was at the top is put back where it was.
+ */
+async function readGraph(path: string, unlessSame: boolean): Promise<((state: RepoState) => Partial<RepoState>) | null> {
   const now = repoState(path);
-  if (!now) return;
+  if (!now) return null;
   const n = (loads.get(path) ?? 0) + 1;
   loads.set(path, n);
   const view = viewOf(now.prefs);
@@ -252,20 +276,20 @@ export async function loadGraph(path: string, unlessSame = false): Promise<void>
   try {
     if (unlessSame && now.graph) {
       const probe = await git.listCommitsPage(path, view, 0, 0, now.graph.sequence);
-      if (!probe.stale || loads.get(path) !== n) return;
+      if (!probe.stale || loads.get(path) !== n) return null;
     }
     let row = 0;
     if (top?.oid) row = (await git.locateCommit(path, view, top.oid))?.[0] ?? Math.max(0, top.row - 1);
     const at = Math.floor(row / PAGE);
     const wanted = at > 0 && row % PAGE < 40 ? [at - 1, at] : [at, at + 1];
     const first = await git.listCommitsPage(path, view, wanted[0] * PAGE, PAGE * 2, null);
-    if (loads.get(path) !== n) return;
+    if (loads.get(path) !== n) return null;
     const pages: Record<number, Page> = {};
     wanted.forEach((page, i) => {
       const commits = first.commits.slice(i * PAGE, (i + 1) * PAGE);
       if (commits.length) pages[page] = { commits, cells: first.cells.slice(i * PAGE, (i + 1) * PAGE) };
     });
-    patch(path, (state) => ({
+    return (state) => (loads.get(path) !== n ? {} : {
       graph: {
         sequence: first.sequence, total: first.total, width: first.width, head: first.head, pages,
         reach: Math.min(first.total, Math.max(state.graph?.reach ?? 0, wanted[0] * PAGE + first.commits.length)),
@@ -273,10 +297,9 @@ export async function loadGraph(path: string, unlessSame = false): Promise<void>
       graphError: null,
       // Row 0 is the uncommitted work; the commits begin under it.
       jump: top?.oid ? { n: ++jumps, row: row + 1, offset: top.offset } : state.jump,
-    }));
-    if (repoState(path)?.search) void search(path);
+    });
   } catch (error) {
-    if (loads.get(path) === n) patch(path, { graphError: String(error) });
+    return () => (loads.get(path) === n ? { graphError: String(error) } : {});
   }
 }
 
