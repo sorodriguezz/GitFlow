@@ -85,7 +85,7 @@ El DMG usa Finder para colocar los iconos. En una sesión remota sin escritorio,
 ## Publicar una versión
 
 ```
-pnpm release 0.2.0     # escribe la versión en los tres archivos que la llevan
+pnpm release 0.4.0     # o cambia a mano `version` en package.json: es el único sitio donde está
 ```
 
 Súbelo a `main` y el resto es automático. La versión se publica al final y de una vez: si algo falla antes, no queda nada a medias

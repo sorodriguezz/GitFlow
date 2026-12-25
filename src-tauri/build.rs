@@ -7,6 +7,8 @@ fn main() {
     // Every command of the app gets a permission of its own (`allow-…`), so the capability file is an
     // allow-list the window really is held to. The names are read from the handler itself.
     println!("cargo:rerun-if-changed=src/lib.rs");
+    // The version is there, and the app carries it.
+    println!("cargo:rerun-if-changed=../package.json");
     let commands: &'static [&'static str] = Vec::leak(registered_commands());
     let attributes = Attributes::new()
         .app_manifest(AppManifest::new().commands(commands))

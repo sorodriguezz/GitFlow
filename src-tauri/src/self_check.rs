@@ -155,8 +155,11 @@ pub fn run(folder: &Path) -> i32 {
         ),
     ];
 
-    let mut report =
-        format!("GitFlow {} {} {}\n", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
+    let version = serde_json::from_str::<serde_json::Value>(include_str!("../../package.json"))
+        .ok()
+        .and_then(|package| package["version"].as_str().map(str::to_string))
+        .unwrap_or_default();
+    let mut report = format!("GitFlow {version} {} {}\n", std::env::consts::OS, std::env::consts::ARCH);
     let mut code = 0;
     for (name, step) in steps {
         match step() {

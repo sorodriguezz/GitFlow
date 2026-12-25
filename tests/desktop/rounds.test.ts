@@ -108,11 +108,10 @@ describe("the history, edited in place", () => {
     await shot("02-fixup");
     await agree("Añadir al commit");
     await app.until("it to end", () => !document.querySelector('[role="dialog"]'), undefined, 15_000);
-    await pause(1200);
+    // What was not staged comes back last of all.
+    await expect.poll(() => [git("show HEAD~4:uno.txt"), git("status --porcelain"), git("stash list")], { timeout: 15_000 }).toEqual(["1\nuno", "?? suelto.txt", ""]);
     expect(subjects()).toHaveLength(6);
-    expect(git("show HEAD~4:uno.txt")).toBe("1\nuno");
-    expect(git("status --porcelain")).toBe("?? suelto.txt");
-    expect(git("stash list")).toBe("");
+    await app.until("it on show", (oid) => !!document.querySelector(`[data-repo]:not([hidden]) [data-graph-scroll] [data-oid="${oid}"]`), git("rev-parse HEAD"), 15_000);
   });
 
   it("says that a commit left out would be missed, and leaves out one that is not", async () => {

@@ -1,6 +1,7 @@
 [package]
 name = "gitflow-desktop"
-version = "0.2.0"
+# The one people see is in package.json (`tauri.conf.json` reads it there): this one never changes.
+version = "0.0.0"
 description = "GitFlow — a visual Git client"
 edition = "2021"
 rust-version = "1.88"

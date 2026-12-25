@@ -25,7 +25,8 @@ const rest = (selector: string) =>
     const box = el.getBoundingClientRect();
     el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX: box.x + 4, clientY: box.y + 4 }));
   }, selector);
-const tip = () => app.eval(() => document.querySelector<HTMLElement>('[role="tooltip"]')?.innerText ?? null);
+/** What the labels in sight say: one that is being placed is not yet. */
+const tips = () => app.eval(() => [...document.querySelectorAll<HTMLElement>('[role="tooltip"]')].map((one) => one.innerText).filter(Boolean));
 const menuOf = (selector: string) =>
   app.eval((selector) => {
     const box = document.querySelector<HTMLElement>(selector)!.getBoundingClientRect();
@@ -71,8 +72,7 @@ describe("what the window answers with", () => {
   it("draws the labels itself, and gives the page its title back", async () => {
     const button = '[aria-label="Más condiciones"]';
     await rest(button);
-    await app.until("the label", () => document.querySelector('[role="tooltip"]'));
-    expect(await tip()).toBe("Más condiciones");
+    await expect.poll(tips, { timeout: 6_000 }).toEqual(["Más condiciones"]);
     expect(await app.eval((s) => document.querySelector(s)!.hasAttribute("title"), button)).toBe(false);
     await shot("01-tooltip");
     await app.eval(() => void document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse" })));
@@ -83,7 +83,7 @@ describe("what the window answers with", () => {
   it("does not repeat in a label what is there to read", async () => {
     await rest('[data-refs] [data-key*="v1.0.0"]');
     await pause(400);
-    expect(await tip()).toBeNull();
+    expect(await tips()).toEqual([]);
   });
 
   it("starts a branch from one place of the window", async () => {
@@ -119,7 +119,7 @@ describe("what the window answers with", () => {
     await app.until("the commit", () => document.querySelector('[aria-label="Copiar el hash"]'));
     await app.click("Copiar el hash");
     await app.until("the button to say it", () => document.querySelector('[data-copied][aria-label="Copiado"]'));
-    expect(await tip()).toBe("Copiado");
+    await expect.poll(tips).toEqual(["Copiado"]);
     expect(await copied()).toMatch(/^[0-9a-f]{40}$/);
     await shot("05-copied");
     await app.until("the button to be itself again", () => !document.querySelector("[data-copied]") && !document.querySelector('[role="tooltip"]'));
@@ -147,7 +147,7 @@ describe("what the window answers with", () => {
     expect(await copied()).toBe(text);
     await app.click("Copiar el comando", { within: '[role="alert"]' });
     await app.until("the alert to go", () => !document.querySelector('[role="alert"]'));
-    expect(await copied()).toBe(`git -C '${mine}' fetch`);
+    expect(await copied()).toBe(process.platform === "win32" ? `git -C "${mine}" fetch` : `git -C '${mine}' fetch`);
   }, 40_000);
 
   it("shows the repositories once when none is open", async () => {

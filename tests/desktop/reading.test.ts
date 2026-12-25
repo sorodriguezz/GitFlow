@@ -159,7 +159,7 @@ describe("the changes", () => {
     const changes = await on.call<D.FileChanges>("list_changes", { repoPath: path, source: { kind: "staged" } });
     const numbers = on.git("cambios", "diff --cached --numstat -M").split("\n").map((line) => line.split("\t").slice(0, 2).map(Number));
     expect([changes.additions, changes.deletions]).toEqual([0, 1].map((i) => numbers.reduce((sum, one) => sum + one[i], 0)));
-    expect(changes.files.find((one) => one.path === "script.sh")?.mode).toContain("100755");
+    if (process.platform !== "win32") expect(changes.files.find((one) => one.path === "script.sh")?.mode).toContain("100755");
   });
 
   it("are the ones of git between two revisions, straight or since they parted, and against each parent", async () => {

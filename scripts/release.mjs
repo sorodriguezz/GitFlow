@@ -1,6 +1,6 @@
 // The version of the app, and what its releases need (docs/DESARROLLO.md).
-//   node scripts/release.mjs 0.2.0      writes the version wherever it is said
-//   node scripts/release.mjs --check    fails when they do not agree
+//   node scripts/release.mjs 0.2.0      writes the version in package.json, as doing it by hand does
+//   node scripts/release.mjs --check    says it, and fails when it is not one
 //   node scripts/release.mjs plan       in GitHub Actions: whether this commit is a new version
 //   node scripts/release.mjs manifest <tag> <owner/repository> <folder with the signed packages>
 import { execFileSync } from "node:child_process";
@@ -10,34 +10,22 @@ import { fileURLToPath } from "node:url";
 
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
-/** Where the version is written. `tauri.conf.json` reads the first of them. */
-const PLACES = [
-  ["package.json", /^(  "version": ")([^"]+)(",)$/m],
-  ["src-tauri/Cargo.toml", /^(version = ")([^"]+)(")$/m],
-  ["src-tauri/Cargo.lock", /(\[\[package\]\]\nname = "gitflow-desktop"\nversion = ")([^"]+)(")/],
-];
+/** The only place the version is written: `tauri.conf.json` reads it from here, and so do the packages. */
+const FILE = "package.json";
+const LINE = /^(  "version": ")([^"]*)(",)$/m;
 
 export function check(root) {
-  const said = PLACES.map(([file, pattern]) => {
-    const version = readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n").match(pattern)?.[2];
-    if (!version) throw new Error(`No se encontró la versión en ${file}`);
-    return [file, version];
-  });
-  const version = said[0][1];
+  const version = readFileSync(join(root, FILE), "utf8").replace(/\r\n/g, "\n").match(LINE)?.[2];
+  if (version === undefined) throw new Error(`No se encontró la versión en ${FILE}`);
   if (!VERSION.test(version)) throw new Error(`«${version}» no es una versión X.Y.Z`);
-  if (said.some(([, one]) => one !== version)) throw new Error(`Las versiones no coinciden: ${said.map((one) => one.join(" ")).join(", ")}. Ejecuta pnpm release ${version}`);
   return version;
 }
 
 export function write(root, version) {
   if (!VERSION.test(version)) throw new Error(`«${version}» no es una versión X.Y.Z`);
-  // All of them are read before any is written.
-  const next = PLACES.map(([file, pattern]) => {
-    const text = readFileSync(join(root, file), "utf8");
-    if (!pattern.test(text)) throw new Error(`No se encontró la versión en ${file}`);
-    return [file, text.replace(pattern, (_, before, _old, after) => before + version + after)];
-  });
-  for (const [file, text] of next) writeFileSync(join(root, file), text);
+  check(root);
+  const file = join(root, FILE);
+  writeFileSync(file, readFileSync(file, "utf8").replace(LINE, (_, before, _old, after) => before + version + after));
 }
 
 const parts = (version) => version.split(".").map(Number);

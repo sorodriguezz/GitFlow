@@ -1,38 +1,35 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { check, manifest, newer, plan, write } from "./release.mjs";
 
 const made = [];
-/** A project with nothing but its versions, and a dependency that has one too. */
-function project(web = "0.1.0", crate = web) {
+/** A project with nothing but its version, and a dependency that has one too. */
+function project(version = "0.1.0") {
   const root = mkdtempSync(join(tmpdir(), "gitflow-release-"));
   made.push(root);
-  const put = (file, text) => (mkdirSync(dirname(join(root, file)), { recursive: true }), writeFileSync(join(root, file), text));
-  put("package.json", `{\n  "name": "gitflow-desktop",\n  "version": "${web}",\n  "dependencies": { "x": "0.1.0" }\n}\n`);
-  put("src-tauri/Cargo.toml", `[package]\nname = "gitflow-desktop"\nversion = "${crate}"\n\n[dependencies]\nx = { version = "0.1.0" }\n`);
-  put("src-tauri/Cargo.lock", `version = 4\n\n[[package]]\nname = "x"\nversion = "0.1.0"\n\n[[package]]\nname = "gitflow-desktop"\nversion = "${crate}"\n`);
+  writeFileSync(join(root, "package.json"), `{\n  "name": "gitflow-desktop",\n  "version": "${version}",\n  "dependencies": { "version": "0.1.0" }\n}\n`);
   return root;
 }
 afterEach(() => made.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
 
 describe("the version", () => {
-  it("is written everywhere, and nowhere else", () => {
+  it("is written in its place, and nowhere else", () => {
     const root = project();
     write(root, "0.2.0");
     expect(check(root)).toBe("0.2.0");
-    expect(readFileSync(join(root, "src-tauri/Cargo.lock"), "utf8")).toContain('name = "x"\nversion = "0.1.0"');
-    expect(readFileSync(join(root, "src-tauri/Cargo.toml"), "utf8")).toContain('x = { version = "0.1.0" }');
+    expect(readFileSync(join(root, "package.json"), "utf8")).toContain('"dependencies": { "version": "0.1.0" }');
   });
-  it("has to be the same everywhere, and a version", () => {
-    expect(() => check(project("0.2.0", "0.1.0"))).toThrow("no coinciden");
+  it("has to be a version", () => {
+    expect(() => check(project("0.2"))).toThrow("no es una versión");
     const root = project();
     for (const wrong of ["main", "1.2", "01.2.3", "1.2.3-beta"]) expect(() => write(root, wrong)).toThrow("no es una versión");
     expect(check(root)).toBe("0.1.0");
   });
-  it("of this project is the same everywhere", () => {
+  it("of this project is said once: the package is made with it", () => {
     expect(check(".")).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).version).toBe("../package.json");
   });
 });
 

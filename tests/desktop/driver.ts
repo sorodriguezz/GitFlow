@@ -210,6 +210,11 @@ export async function launch(profile = newProfile(), env?: Record<string, string
   running.add(app);
   await Promise.race([app.ready, new Promise((_, reject) => setTimeout(() => reject(new Error(`the app did not start\n${app.stderr}`)), 20_000))]);
   await app.until("the window to be ready", () => "ready" in document.documentElement.dataset, undefined, 20_000);
+  // The machine has a pointer too, and it may be resting over the window: only the one of the suite counts.
+  await app.eval(() => {
+    for (const type of ["pointermove", "pointerover", "pointerout", "mousemove", "mouseover", "mouseout"]) window.addEventListener(type, (event) => event.isTrusted && event.stopImmediatePropagation(), true);
+    if (document.querySelector('[role="tooltip"]')) window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  });
   return app;
 }
 

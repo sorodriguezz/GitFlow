@@ -34,11 +34,21 @@ export class World {
     const [name, email] = as ?? [];
     const when = date ?? (this.clock += 1700);
     const stamp = `${when} -0300`;
+    const once = () => execFileSync("git", list, {
+      cwd: this.path(at), input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], maxBuffer: 1 << 28,
+      // Looking at it takes no lock: the app may be writing at that very moment.
+      env: { ...process.env, ...this.env, LC_ALL: "C", GIT_OPTIONAL_LOCKS: "0", GIT_EDITOR: "true", GIT_AUTHOR_DATE: stamp, GIT_COMMITTER_DATE: stamp, ...(name && { GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email }) },
+    }).trimEnd();
     try {
-      return execFileSync("git", list, {
-        cwd: this.path(at), input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], maxBuffer: 1 << 28,
-        env: { ...process.env, ...this.env, LC_ALL: "C", GIT_EDITOR: "true", GIT_AUTHOR_DATE: stamp, GIT_COMMITTER_DATE: stamp, ...(name && { GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email }) },
-      }).trimEnd();
+      // The app has the index for a moment. One that is never let go still fails.
+      for (let tries = 0; ; tries++) {
+        try {
+          return once();
+        } catch (error) {
+          if (tries >= 50 || !/index\.lock': File exists/.test(error.stderr ?? "")) throw error;
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+        }
+      }
     } catch (error) {
       if (allow) return `${error.stdout ?? ""}${error.stderr ?? ""}`.trimEnd();
       throw new Error(`git ${list.join(" ")} (${at})\n${error.stdout ?? ""}${error.stderr ?? ""}`, { cause: error });

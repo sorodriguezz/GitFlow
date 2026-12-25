@@ -34,7 +34,7 @@ Sus paquetes no van en las versiones: salen de lanzar **Empaquetar** o de [compi
 | ARM de 64 bits | `…_linux_arm64.deb` | `…_linux_arm64.AppImage` |
 
 ```
-sudo apt install ./GitFlow_0.2.0_linux_x64.deb
+sudo apt install ./GitFlow_0.3.0_linux_x64.deb
 ```
 
 El `.deb` trae Git y el motor web si faltan. Al AppImage hay que darle permiso: `chmod +x GitFlow_….AppImage`. Requiere

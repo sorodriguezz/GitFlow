@@ -271,6 +271,8 @@ describe("a cut in the middle", () => {
     const tip = other.world.git("tienda", "rev-parse HEAD");
     const profile = newProfile();
     let one = await launch(profile, other.world.env);
+    // Whatever the screen of the machine is, the uncommitted work is beside the graph.
+    await one.resize(1280, 820);
     await openRepo(one, other.mine, { trust: true });
     await one.invoke("merge_branch", { repoPath: other.mine, branchName: "refs/remotes/origin/main", mode: "no_ff" }).catch(() => {});
     await one.until("the conflict", () => document.querySelector("[data-zone]") && document.body.innerText.includes("conflict"), undefined, 10_000);

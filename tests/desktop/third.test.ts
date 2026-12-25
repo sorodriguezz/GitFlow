@@ -89,14 +89,17 @@ describe("branches one over another", () => {
     await said("manual movida con acceso-google");
     expect(log("manual")).toEqual(["Escribir el manual", "Formulario de acceso", "Cambios en main", "Inicio"]);
     expect(at("manual~1")).toBe(at("acceso~1"));
+    const now = [at("acceso"), at("acceso-google")];
+    await shown("manual");
     await app.menu("undo-git");
     await planned("acceso va con ella");
     await agree("Deshacerlo");
     await expect.poll(() => [at("acceso"), at("acceso-google")]).toEqual(was);
+    await shown("acceso");
     await app.menu("redo-git");
     await planned("acceso va con ella");
     await agree("Rehacerlo");
-    await expect.poll(() => at("acceso")).toBe(at("acceso-google~2"));
+    await expect.poll(() => [at("acceso"), at("acceso-google")]).toEqual(now);
   });
 
   it("go along with a change of message without being asked", async () => {
@@ -110,6 +113,7 @@ describe("branches one over another", () => {
     expect(log("acceso")[0]).toBe("Validar la clave en el servidor");
     expect(at("acceso")).toBe(at("acceso-google~2"));
     const now = at("acceso-google");
+    await shown("acceso");
     await app.menu("undo-git");
     await agree("Deshacerlo");
     await expect.poll(() => log("acceso-google")).toHaveLength(6);
