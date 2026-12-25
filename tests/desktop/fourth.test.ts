@@ -90,6 +90,26 @@ describe("a branch over another that was joined by squash", () => {
     await inGraph(app, now, false);
   });
 
+  it("goes on when what it was going to put away is no longer there", async () => {
+    const was = at("acceso-google");
+    const file = git("ls-files").split("\n")[0];
+    world.append(mine, file, "sin confirmar\n");
+    await app.until("the change", () => document.querySelector("[data-graph-scroll]")!.textContent!.includes("sin confirmar"), undefined, 10_000);
+    await branch("main", /^Rebasar acceso-google/);
+    await planned("Guardar");
+    git(["checkout", "-q", "--", file]);
+    await agree("Rebasar acceso-google");
+    // The same was said of the one before.
+    await expect.poll(() => at("acceso-google"), { timeout: 15_000 }).not.toBe(was);
+    expect([git("stash list"), git("status --porcelain")]).toEqual(["", ""]);
+    const now = at("acceso-google");
+    await inGraph(app, now);
+    await app.menu("undo-git");
+    await agree("Deshacerlo");
+    await expect.poll(() => at("acceso-google")).toBe(was);
+    await inGraph(app, now, false);
+  });
+
   it("hands the step by step plan only what is missing", async () => {
     await branch("main", /^Rebasar acceso-google/);
     await planned("Solo lo que falta");

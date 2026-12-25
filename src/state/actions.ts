@@ -79,9 +79,15 @@ export async function trust(path: string): Promise<boolean> {
   }
 }
 
-/** Puts the uncommitted work away and remembers which stash it is, to give it back when this ends. */
+/** Puts the uncommitted work away and remembers which stash it is, to give it back when this ends. What was
+ *  there when it was asked may be gone since, in a commit from a terminal: nothing is in the way then. */
 export async function park(path: string, why: string): Promise<void> {
-  await git.stashSave(path, why, true, []);
+  try {
+    await git.stashSave(path, why, true, []);
+  } catch (error) {
+    if (errorCode(error).code !== "nothing_to_stash") throw error;
+    return setPrefs(path, { parked: null });
+  }
   const { stashes } = await git.getSnapshot(path);
   await setPrefs(path, { parked: stashes[0]?.oid ?? null });
 }
