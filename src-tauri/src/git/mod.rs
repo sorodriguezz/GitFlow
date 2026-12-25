@@ -95,6 +95,21 @@ fn lock_key(scope: Scope, repo_path: &str) -> String {
     dir.to_string_lossy().replace('\\', "/").trim_end_matches('/').to_lowercase()
 }
 
+/// Told by `GIT_CONFIG_NOSYSTEM` to leave out the configuration of the machine, git does; libgit2 does not
+/// know of it, and the two would write the same file with different ends of line. Before any repository is opened.
+pub fn leave_system_config_out() {
+    let told = std::env::var("GIT_CONFIG_NOSYSTEM").unwrap_or_default();
+    if !["1", "true", "yes", "on"].contains(&told.to_lowercase().as_str()) {
+        return;
+    }
+    for level in [git2::ConfigLevel::System, git2::ConfigLevel::ProgramData] {
+        // SAFETY: nothing else uses libgit2 yet.
+        if let Err(error) = unsafe { git2::opts::set_search_path(level, "") } {
+            eprintln!("gitflow: {}", error.message());
+        }
+    }
+}
+
 #[cfg(test)]
 mod lock_tests {
     use super::*;

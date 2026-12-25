@@ -405,6 +405,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("gitflow-history-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&dir).unwrap();
         let repo = Repository::init(&dir).unwrap();
+        // Bytes are bytes, whatever the git of the machine is told to do with the ends of line.
+        repo.config().unwrap().set_bool("core.autocrlf", false).unwrap();
         let mut parent: Option<git2::Oid> = None;
         for (index, line) in lines.iter().enumerate() {
             fs::write(dir.join("file.txt"), format!("{line}\n")).unwrap();

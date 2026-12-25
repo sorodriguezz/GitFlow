@@ -1265,7 +1265,7 @@ mod tests {
         let dest = place.path().join("copy");
         let dest = dest.to_str().unwrap();
         // By its folder, git would copy it whole.
-        let url = format!("file://{}", from.path());
+        let url = url::Url::from_file_path(from.path()).unwrap().to_string();
         // Two of each branch: the other one, a commit behind, brings a third that this one also has.
         clone(&silent(), &url, dest, false, Some(2)).unwrap();
         let count = || {

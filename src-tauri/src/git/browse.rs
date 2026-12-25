@@ -77,15 +77,17 @@ mod tests {
     #[test]
     fn lists_reads_and_puts_back() {
         let w = World::new();
-        w.commit("dir/a*.txt", "old\n", "one");
+        // Read as a pattern it would be the other file as well. Windows has no such names, but has these.
+        let odd = if cfg!(windows) { "dir/a[b].txt" } else { "dir/a*.txt" };
+        w.commit(odd, "old\n", "one");
         let old = w.head();
         w.commit("dir/ab.txt", "b\n", "two");
-        w.commit("dir/a*.txt", "new\n", "three");
-        assert_eq!(files_at(w.path(), &old).unwrap().paths, ["dir/a*.txt"]);
+        w.commit(odd, "new\n", "three");
+        assert_eq!(files_at(w.path(), &old).unwrap().paths, [odd]);
         assert_eq!(files_at(w.path(), "HEAD").unwrap().paths.len(), 2);
-        assert_eq!(content_at(w.path(), &old, "dir/a*.txt").unwrap(), b"old\n");
-        restore(w.path(), &old, &["dir/a*.txt".into()]).unwrap();
-        assert_eq!(w.git(&["diff", "--name-only"]), "dir/a*.txt");
+        assert_eq!(content_at(w.path(), &old, odd).unwrap(), b"old\n");
+        restore(w.path(), &old, &[odd.into()]).unwrap();
+        assert_eq!(w.git(&["diff", "--name-only"]), odd);
         assert_eq!(w.git(&["diff", "--cached", "--name-only"]), "");
         assert!(restore(w.path(), &old, &["dir/ab.txt".into()]).unwrap_err().starts_with("NOT_THERE"));
     }

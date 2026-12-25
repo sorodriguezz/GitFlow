@@ -26,6 +26,8 @@ const menuAt = (selector: string, text: string) =>
     el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: box.x + Math.min(200, box.width / 2), clientY: box.y + 10 }));
     return true;
   }, { selector, text }, 10_000);
+/** The window learns of what git did a moment later: until then, a row is still the commit it was. */
+const shown = (rev: string) => app.until(`${rev} as it is now`, (oid) => !!document.querySelector(`[data-repo]:not([hidden]) [data-graph-scroll] [data-oid="${oid}"]`), at(rev), 10_000);
 const pick = async (...path: (string | RegExp)[]) => {
   for (const item of path) await app.click(item, { within: '[role="menu"]:not(:has([aria-expanded="true"]))' });
 };
@@ -98,6 +100,7 @@ describe("branches one over another", () => {
   });
 
   it("go along with a change of message without being asked", async () => {
+    await shown("acceso");
     await menuAt("[data-repo]:not([hidden]) [data-graph-scroll] [data-oid]", "Validar la clave");
     await pick("Editar la historia", "Cambiar el mensaje…");
     await app.until("the question", () => document.querySelector('form[role="dialog"]'));
@@ -111,6 +114,7 @@ describe("branches one over another", () => {
     await agree("Deshacerlo");
     await expect.poll(() => log("acceso-google")).toHaveLength(6);
     expect(log("acceso")[0]).toBe("Validar la clave");
+    await shown("acceso");
     await app.menu("redo-git");
     await agree("Rehacerlo");
     await expect.poll(() => at("acceso-google")).toBe(now);
@@ -123,7 +127,8 @@ describe("branches one over another", () => {
     git("commit -q --amend --no-edit");
     git(["branch", "ayuda", "acceso-google~1"]);
     git("switch -q main");
-    await app.until("to be in main", () => document.querySelector("[data-refs] [aria-selected=true], [data-refs]")!.textContent!.includes("ayuda"), undefined, 10_000);
+    await app.until("the new branch", () => document.querySelector("[data-refs]")!.textContent!.includes("ayuda"), undefined, 10_000);
+    await shown("acceso");
     await pause(400);
     await branch("acceso", /^Traer las ramas que estaban encima/);
     await planned("se detendría en un conflicto en google.txt");
@@ -134,6 +139,7 @@ describe("branches one over another", () => {
     world.write("pila", { "google.txt": "" });
     git("rm -q -f google.txt");
     git("commit -q --amend --no-edit");
+    await shown("acceso");
     await pause(600);
     await branch("acceso", /^Traer las ramas que estaban encima/);
     await planned("Poner ayuda encima de «Validar la clave en el servidor»: 1 commit");

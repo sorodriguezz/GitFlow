@@ -72,19 +72,10 @@ impl RepoFeatures {
     }
 }
 
-/// `$GIT_COMMON_DIR` — where hooks, `info/attributes` and bisect state live. For a linked worktree
-/// `repo.path()` is `.git/worktrees/<name>/`, and the shared directory is named by the `commondir`
-/// file in it (git2 0.19 has no accessor for this).
+/// `$GIT_COMMON_DIR` — where hooks, `info/attributes` and bisect state live, for a linked worktree too.
+/// As libgit2 writes it: on Windows, `canonicalize` would give a `\\?\` path, which git does not take.
 pub(crate) fn common_dir(repo: &Repository) -> PathBuf {
-    let own = repo.path().to_path_buf();
-    match std::fs::read_to_string(own.join("commondir")) {
-        Ok(text) => {
-            let pointer = PathBuf::from(text.trim());
-            let joined = if pointer.is_absolute() { pointer } else { own.join(pointer) };
-            joined.canonicalize().unwrap_or(joined)
-        }
-        Err(_) => own,
-    }
+    repo.commondir().to_path_buf()
 }
 
 /// Where git looks for hooks: `core.hooksPath` (relative to the working tree root, which is where

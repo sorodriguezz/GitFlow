@@ -386,7 +386,8 @@ fn inside(repo_path: &str, path: Option<&str>) -> Result<PathBuf, String> {
     }
     let full = path.map_or_else(|| Ok(root.clone()), |p| root.join(p).canonicalize()).map_err(|e| e.to_string())?;
     if full.starts_with(&root) {
-        Ok(full)
+        // Compared as Windows resolves them, and handed over as the programs of others take them.
+        Ok(dunce::simplified(&full).to_path_buf())
     } else {
         Err("outside the repository".into())
     }

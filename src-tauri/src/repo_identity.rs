@@ -246,7 +246,9 @@ mod tests {
     /// A root must not reduce to `""`, which would make every unresolvable empty path match it.
     #[test]
     fn a_root_keeps_a_separator() {
-        assert_eq!(canonical_path("/"), "/");
+        // On Windows it is the root of the current drive.
+        let root = canonical_path("/");
+        assert!(if cfg!(windows) { root.ends_with(':') } else { root == "/" }, "{root}");
     }
 
     fn identity(path: &str, remote: Option<&str>) -> RepoIdentity {

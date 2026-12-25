@@ -17,7 +17,7 @@ impl Default for World {
 impl World {
     pub fn new() -> Self {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().canonicalize().unwrap().to_str().unwrap().to_string();
+        let path = dunce::canonicalize(dir.path()).unwrap().to_str().unwrap().to_string();
         let w = World { dir, path };
         w.git(&["init", "-q"]);
         for (key, value) in [

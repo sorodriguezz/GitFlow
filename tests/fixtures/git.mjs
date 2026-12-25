@@ -3,13 +3,16 @@ import { appendFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFile
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
+/** As git and GitFlow write a path, on Windows too. */
+export const slashed = (path) => (process.platform === "win32" ? path.replaceAll("\\", "/") : path);
+
 /**
  * Repositories made for a test and thrown away after it. Everything runs with a home, an identity and a
  * configuration of its own: nothing of the person's git is read, and nothing is ever sent anywhere.
  */
 export class World {
-  constructor(dir = realpathSync(mkdtempSync(join(tmpdir(), "gitflow-world-")))) {
-    this.dir = dir;
+  constructor(dir = realpathSync.native(mkdtempSync(join(tmpdir(), "gitflow-world-")))) {
+    this.dir = dir = slashed(dir);
     this.home = join(dir, "home");
     mkdirSync(this.home, { recursive: true });
     this.config = join(this.home, ".gitconfig");
@@ -43,7 +46,8 @@ export class World {
   }
 
   path(at) {
-    return at.startsWith(this.dir) ? at : join(this.dir, at);
+    const plain = slashed(at);
+    return plain.startsWith(this.dir) ? plain : slashed(join(this.dir, plain));
   }
   write(at, files) {
     for (const [name, content] of Object.entries(files)) {

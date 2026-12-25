@@ -1281,12 +1281,13 @@ dependencies = [
 
 [[package]]
 name = "gitflow-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "block2",
  "chrono",
  "dirs",
+ "dunce",
  "git2",
  "libc",
  "notify",

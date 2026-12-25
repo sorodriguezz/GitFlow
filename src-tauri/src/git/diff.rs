@@ -718,6 +718,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("gitflow-diff-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&dir).unwrap();
         let repo = Repository::init(&dir).unwrap();
+        // Bytes are bytes, whatever the git of the machine is told to do with the ends of line.
+        repo.config().unwrap().set_bool("core.autocrlf", false).unwrap();
         fs::write(dir.join("tracked.txt"), "original\n").unwrap();
         {
             let mut index = repo.index().unwrap();

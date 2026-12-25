@@ -29,6 +29,7 @@ use tauri::{Emitter, Manager};
 fn prepare(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // Before any repository is opened: see `git/no_mmap.rs`.
     git::no_mmap::install();
+    git::leave_system_config_out();
     let file = paths::database();
     let db = db::Db::open(&file).inspect_err(|error| {
         use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
