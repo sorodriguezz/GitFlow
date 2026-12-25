@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { World } from "../fixtures/git.mjs";
 import { PAYMENTS, project } from "../fixtures/worlds.mjs";
 import { closeAll, launch, newProfile, type App } from "./driver";
-import { dialog, inSpanish, openChange, openRepo, pause } from "./ui";
+import { dialog, inGraph, inSpanish, openChange, openRepo, pause } from "./ui";
 
 /** What other clients are chosen for: the history edited in place, conflicts said beforehand, branches
  *  cleaned up, any file as it was. With `GITFLOW_PICTURES=<folder>`, it leaves a picture of each. */
@@ -111,7 +111,7 @@ describe("the history, edited in place", () => {
     // What was not staged comes back last of all.
     await expect.poll(() => [git("show HEAD~4:uno.txt"), git("status --porcelain"), git("stash list")], { timeout: 15_000 }).toEqual(["1\nuno", "?? suelto.txt", ""]);
     expect(subjects()).toHaveLength(6);
-    await app.until("it on show", (oid) => !!document.querySelector(`[data-repo]:not([hidden]) [data-graph-scroll] [data-oid="${oid}"]`), git("rev-parse HEAD"), 15_000);
+    await inGraph(app, git("rev-parse HEAD"));
   });
 
   it("says that a commit left out would be missed, and leaves out one that is not", async () => {

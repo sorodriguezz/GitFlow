@@ -48,11 +48,16 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24, cache: pnpm }
+      # MSVC escribe en el ejecutable dónde estaba cada archivo de C, y eso sería la carpeta personal de alguien.
+      - name: Dependencias fuera de la carpeta personal
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: '"CARGO_HOME=$(Split-Path $env:GITHUB_WORKSPACE)\cargo" >> $env:GITHUB_ENV'
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.cargo/registry
-            ~/.cargo/git/db
+            ${{ env.CARGO_HOME || '~/.cargo' }}/registry
+            ${{ env.CARGO_HOME || '~/.cargo' }}/git/db
             src-tauri/target
           key: empaquetar-${{ matrix.target }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('src-tauri/Cargo.lock') }}
       - run: rustup toolchain install ${{ env.RUSTUP_TOOLCHAIN }} --profile minimal --target ${{ matrix.target }}

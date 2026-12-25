@@ -14,6 +14,11 @@ export async function openRepo(app: App, path: string, { trust = false } = {}): 
   }
 }
 
+/** Waits for the graph to have a commit, or not to have it any more. The window learns of what git did a
+ *  moment later: until then its rows, and what can be undone, are still those of before. */
+export const inGraph = (app: App, oid: string, there = true) =>
+  app.until(`${oid.slice(0, 7)} to be ${there ? "in" : "out of"} the graph`, ({ oid, there }) => !!document.querySelector(`[data-repo]:not([hidden]) [data-graph-scroll] [data-oid="${oid}"]`) === there, { oid, there }, 15_000);
+
 /** Holds `from` over `to`, with the events a hand makes, and lets go unless told to stay. A place is `kind:name`. */
 export async function drag(app: App, from: string, to: string, drop = true): Promise<void> {
   await app.until(`${from} and ${to} to be in sight`, ([from, to]) => {

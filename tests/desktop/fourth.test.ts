@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { World } from "../fixtures/git.mjs";
 import { closeAll, launch, newProfile, type App } from "./driver";
-import { dialog, inSpanish, openRepo, pause } from "./ui";
+import { inGraph, dialog, inSpanish, openRepo, pause } from "./ui";
 
 /** A branch whose lower half was joined by squash, and patches that are commits. With
  *  `GITFLOW_PICTURES=<folder>`, it leaves a picture of each. */
@@ -88,9 +88,12 @@ describe("a branch over another that was joined by squash", () => {
     await agree("Rebasar acceso-google");
     await said("acceso-google está encima de main");
     expect(log("acceso-google")).toEqual(["Botón de Google", "Entrar con Google", "Acceso (#12)", "Portada nueva", "Inicio"]);
+    const now = at("acceso-google");
+    await inGraph(app, now);
     await app.menu("undo-git");
     await agree("Deshacerlo");
     await expect.poll(() => at("acceso-google")).toBe(was);
+    await inGraph(app, now, false);
   });
 
   it("hands the step by step plan only what is missing", async () => {
@@ -183,12 +186,15 @@ describe("a patch that is made of commits", () => {
     await agree("Aplicar el parche");
     await said("2 commits del parche en main");
     expect(git("log -2 --format=%an:%s").split("\n")[1]).toBe("Zoë:Textos de la portada");
+    const tip = at("main");
+    await inGraph(app, tip);
     await app.menu("undo-git");
     await planned("Textos de la portada · Añadir el pie");
     await shot("07-undo");
     await agree("Deshacerlo");
     await expect.poll(() => log("main")[0]).toBe("Acceso (#12)");
     expect(git("status --short")).toBe("");
+    await inGraph(app, tip, false);
     await app.menu("redo-git");
     await agree("Rehacerlo");
     await expect.poll(() => log("main").slice(0, 2)).toEqual(["Añadir el pie", "Textos de la portada"]);

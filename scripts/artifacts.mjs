@@ -43,8 +43,13 @@ function check(file) {
   if (!existsSync(file)) throw new Error(`Falta ${file}`);
   const found = architectures(file);
   if (found.length !== 1 || found[0] !== arch) throw new Error(`${file} es ${found.join("+")}, no ${arch}`);
-  // `pnpm tauri build` takes it out; calling the CLI another way does not.
-  if (readFileSync(file).includes(homedir())) throw new Error(`${file} lleva dentro la carpeta personal de quien lo compiló: usa \`pnpm tauri build\``);
+  // `pnpm tauri build` takes out what Rust writes; what C does on Windows only goes with CARGO_HOME somewhere else.
+  const bytes = readFileSync(file);
+  const at = bytes.indexOf(homedir());
+  if (at >= 0) {
+    const what = bytes.toString("latin1", at, at + 260).split("\0")[0].slice(homedir().length);
+    throw new Error(`${file} lleva dentro la carpeta personal de quien lo compiló (…${what}): usa \`pnpm tauri build\` y, en Windows, un CARGO_HOME fuera de ella`);
+  }
   console.log(`${basename(file)}: ${found[0]}`);
 }
 if (options.installed) {

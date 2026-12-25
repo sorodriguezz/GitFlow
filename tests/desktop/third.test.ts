@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { World } from "../fixtures/git.mjs";
 import { closeAll, launch, newProfile, type App } from "./driver";
-import { dialog, inSpanish, openRepo, pause } from "./ui";
+import { dialog, inGraph, inSpanish, openRepo, pause } from "./ui";
 
 /** Branches one over another, a branch with its worktree, and patches that were copied. With
  *  `GITFLOW_PICTURES=<folder>`, it leaves a picture of each. */
@@ -26,8 +26,7 @@ const menuAt = (selector: string, text: string) =>
     el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: box.x + Math.min(200, box.width / 2), clientY: box.y + 10 }));
     return true;
   }, { selector, text }, 10_000);
-/** The window learns of what git did a moment later: until then, a row is still the commit it was. */
-const shown = (rev: string) => app.until(`${rev} as it is now`, (oid) => !!document.querySelector(`[data-repo]:not([hidden]) [data-graph-scroll] [data-oid="${oid}"]`), at(rev), 10_000);
+const shown = (rev: string) => inGraph(app, at(rev));
 const pick = async (...path: (string | RegExp)[]) => {
   for (const item of path) await app.click(item, { within: '[role="menu"]:not(:has([aria-expanded="true"]))' });
 };
