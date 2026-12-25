@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-import-codeflow"
+description = "Enables the import_codeflow command without any pre-configured scope."
+commands.allow = ["import_codeflow"]
+
+[[permission]]
+identifier = "deny-import-codeflow"
+description = "Denies the import_codeflow command without any pre-configured scope."
+commands.deny = ["import_codeflow"]

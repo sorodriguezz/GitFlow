@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-apply-commits"
+description = "Enables the apply_commits command without any pre-configured scope."
+commands.allow = ["apply_commits"]
+
+[[permission]]
+identifier = "deny-apply-commits"
+description = "Denies the apply_commits command without any pre-configured scope."
+commands.deny = ["apply_commits"]

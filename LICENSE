@@ -1,0 +1,15 @@
+GitFlow
+
+Copyright (c) 2026 Sebastián Rodríguez Zapata. All rights reserved.
+
+The copyright holder has not yet chosen the licence under which GitFlow will be
+distributed. Until then no permission to copy, modify, publish or redistribute
+it is granted by this file, and nothing in it should be read as one.
+
+Parts of GitFlow come from CodeFlow or are adapted from it, by the same
+copyright holder. Their own terms are in docs/LICENCIA-CodeFlow.txt.
+
+Third-party components keep their own licences: see THIRD-PARTY-NOTICES.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED.

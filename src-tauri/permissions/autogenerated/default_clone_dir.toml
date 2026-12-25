@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-default-clone-dir"
+description = "Enables the default_clone_dir command without any pre-configured scope."
+commands.allow = ["default_clone_dir"]
+
+[[permission]]
+identifier = "deny-default-clone-dir"
+description = "Denies the default_clone_dir command without any pre-configured scope."
+commands.deny = ["default_clone_dir"]

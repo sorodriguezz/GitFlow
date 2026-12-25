@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: true
+
+# Security floors for what the build tools bring with them.
+overrides:
+  browserslist@<4.28.7: ^4.28.7
+  postcss@<8.5.23: ^8.5.23
+  source-map-js@<1.2.2: ^1.2.2

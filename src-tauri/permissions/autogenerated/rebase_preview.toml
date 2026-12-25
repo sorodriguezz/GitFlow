@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rebase-preview"
+description = "Enables the rebase_preview command without any pre-configured scope."
+commands.allow = ["rebase_preview"]
+
+[[permission]]
+identifier = "deny-rebase-preview"
+description = "Denies the rebase_preview command without any pre-configured scope."
+commands.deny = ["rebase_preview"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-restore-files-at"
+description = "Enables the restore_files_at command without any pre-configured scope."
+commands.allow = ["restore_files_at"]
+
+[[permission]]
+identifier = "deny-restore-files-at"
+description = "Denies the restore_files_at command without any pre-configured scope."
+commands.deny = ["restore_files_at"]

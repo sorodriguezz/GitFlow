@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-line-history"
+description = "Enables the line_history command without any pre-configured scope."
+commands.allow = ["line_history"]
+
+[[permission]]
+identifier = "deny-line-history"
+description = "Denies the line_history command without any pre-configured scope."
+commands.deny = ["line_history"]

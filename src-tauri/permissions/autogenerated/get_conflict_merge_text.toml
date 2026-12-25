@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-conflict-merge-text"
+description = "Enables the get_conflict_merge_text command without any pre-configured scope."
+commands.allow = ["get_conflict_merge_text"]
+
+[[permission]]
+identifier = "deny-get-conflict-merge-text"
+description = "Denies the get_conflict_merge_text command without any pre-configured scope."
+commands.deny = ["get_conflict_merge_text"]

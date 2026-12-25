@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-join-path"
+description = "Enables the join_path command without any pre-configured scope."
+commands.allow = ["join_path"]
+
+[[permission]]
+identifier = "deny-join-path"
+description = "Denies the join_path command without any pre-configured scope."
+commands.deny = ["join_path"]

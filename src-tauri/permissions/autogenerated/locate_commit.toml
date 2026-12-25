@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locate-commit"
+description = "Enables the locate_commit command without any pre-configured scope."
+commands.allow = ["locate_commit"]
+
+[[permission]]
+identifier = "deny-locate-commit"
+description = "Denies the locate_commit command without any pre-configured scope."
+commands.deny = ["locate_commit"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-git-lfs-track"
+description = "Enables the git_lfs_track command without any pre-configured scope."
+commands.allow = ["git_lfs_track"]
+
+[[permission]]
+identifier = "deny-git-lfs-track"
+description = "Denies the git_lfs_track command without any pre-configured scope."
+commands.deny = ["git_lfs_track"]

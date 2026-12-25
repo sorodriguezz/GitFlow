@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-branch-locked"
+description = "Enables the set_branch_locked command without any pre-configured scope."
+commands.allow = ["set_branch_locked"]
+
+[[permission]]
+identifier = "deny-set-branch-locked"
+description = "Denies the set_branch_locked command without any pre-configured scope."
+commands.deny = ["set_branch_locked"]

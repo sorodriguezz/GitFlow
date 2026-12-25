@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-git-lfs-pull"
+description = "Enables the git_lfs_pull command without any pre-configured scope."
+commands.allow = ["git_lfs_pull"]
+
+[[permission]]
+identifier = "deny-git-lfs-pull"
+description = "Denies the git_lfs_pull command without any pre-configured scope."
+commands.deny = ["git_lfs_pull"]

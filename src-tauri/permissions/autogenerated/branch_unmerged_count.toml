@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-branch-unmerged-count"
+description = "Enables the branch_unmerged_count command without any pre-configured scope."
+commands.allow = ["branch_unmerged_count"]
+
+[[permission]]
+identifier = "deny-branch-unmerged-count"
+description = "Denies the branch_unmerged_count command without any pre-configured scope."
+commands.deny = ["branch_unmerged_count"]

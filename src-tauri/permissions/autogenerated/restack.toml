@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-restack"
+description = "Enables the restack command without any pre-configured scope."
+commands.allow = ["restack"]
+
+[[permission]]
+identifier = "deny-restack"
+description = "Denies the restack command without any pre-configured scope."
+commands.deny = ["restack"]

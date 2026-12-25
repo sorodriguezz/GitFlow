@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-head-commit-message"
+description = "Enables the head_commit_message command without any pre-configured scope."
+commands.allow = ["head_commit_message"]
+
+[[permission]]
+identifier = "deny-head-commit-message"
+description = "Denies the head_commit_message command without any pre-configured scope."
+commands.deny = ["head_commit_message"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-force-push"
+description = "Enables the plan_force_push command without any pre-configured scope."
+commands.allow = ["plan_force_push"]
+
+[[permission]]
+identifier = "deny-plan-force-push"
+description = "Denies the plan_force_push command without any pre-configured scope."
+commands.deny = ["plan_force_push"]

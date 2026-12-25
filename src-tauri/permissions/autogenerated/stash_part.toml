@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stash-part"
+description = "Enables the stash_part command without any pre-configured scope."
+commands.allow = ["stash_part"]
+
+[[permission]]
+identifier = "deny-stash-part"
+description = "Denies the stash_part command without any pre-configured scope."
+commands.deny = ["stash_part"]

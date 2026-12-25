@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rename-stash"
+description = "Enables the rename_stash command without any pre-configured scope."
+commands.allow = ["rename_stash"]
+
+[[permission]]
+identifier = "deny-rename-stash"
+description = "Denies the rename_stash command without any pre-configured scope."
+commands.deny = ["rename_stash"]

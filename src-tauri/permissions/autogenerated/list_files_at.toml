@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-files-at"
+description = "Enables the list_files_at command without any pre-configured scope."
+commands.allow = ["list_files_at"]
+
+[[permission]]
+identifier = "deny-list-files-at"
+description = "Denies the list_files_at command without any pre-configured scope."
+commands.deny = ["list_files_at"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-up-flow"
+description = "Enables the set_up_flow command without any pre-configured scope."
+commands.allow = ["set_up_flow"]
+
+[[permission]]
+identifier = "deny-set-up-flow"
+description = "Denies the set_up_flow command without any pre-configured scope."
+commands.deny = ["set_up_flow"]

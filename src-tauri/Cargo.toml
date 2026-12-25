@@ -1,0 +1,82 @@
+[package]
+name = "gitflow-desktop"
+version = "0.1.0"
+description = "GitFlow — a visual Git client"
+edition = "2021"
+rust-version = "1.88"
+license-file = "../LICENSE"
+publish = false
+
+[lib]
+name = "gitflow_lib"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "gitflow-desktop"
+path = "src/main.rs"
+
+[features]
+# Drives the real window from `tests/desktop`, over stdin and stdout. Never part of a release: the
+# build workflow and `tauri build` do not turn it on.
+test-bridge = ["tauri/custom-protocol", "dep:objc2-web-kit", "dep:objc2-app-kit", "dep:objc2-foundation", "dep:block2"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[profile.release]
+# Unwinding stays on: a poisoned lock is recovered from, never turned into a process kill.
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = "symbols"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2.4.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+dirs = "7"
+regex = "1"
+base64 = "0.23"
+url = "2"
+notify = "9"
+# libgit2 is built from source and linked in. No transport of its own (`default-features = false`):
+# everything that touches a network goes through the user's own git.
+git2 = { version = "0.21", default-features = false, features = ["vendored-libgit2"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-web-kit = { version = "0.3", optional = true, features = ["WKWebView", "WKSnapshotConfiguration", "block2"] }
+objc2-app-kit = { version = "0.3", optional = true, features = ["NSImage", "NSBitmapImageRep", "NSImageRep"] }
+objc2-foundation = { version = "0.3", optional = true, features = ["NSData", "NSDictionary", "NSError", "NSGeometry", "NSRunLoop", "NSString"] }
+block2 = { version = "0.6", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The same version tauri uses: these are its objects.
+webkit2gtk = "3.1"
+
+[target.'cfg(windows)'.dependencies]
+# The same version tauri uses: these are its objects.
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.clippy]
+# A tuple read from one query, or a walk passed as a function: named types would hide what they are.
+type_complexity = "allow"
+
+# Diffing and walking history in a development build is unusable without it.
+[profile.dev.package.libgit2-sys]
+opt-level = 2
+[profile.dev.package.libsqlite3-sys]
+opt-level = 2

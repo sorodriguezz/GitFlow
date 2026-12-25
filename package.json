@@ -1,0 +1,52 @@
+{
+  "name": "gitflow-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "packageManager": "pnpm@11.5.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:rust": "node scripts/test-rust.mjs test",
+    "fixtures": "node tests/fixtures/make.mjs",
+    "desktop:build": "vite build && cargo build --manifest-path src-tauri/Cargo.toml --features test-bridge --target-dir src-tauri/target/bridge",
+    "test:desktop": "vitest run --config vitest.desktop.config.ts",
+    "perf": "node tests/perf/run.mjs",
+    "fmt": "cargo fmt --manifest-path src-tauri/Cargo.toml",
+    "fmt:check": "cargo fmt --manifest-path src-tauri/Cargo.toml --check",
+    "clippy": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --features test-bridge -- -D warnings",
+    "notices": "node scripts/third-party.mjs",
+    "notices:check": "node scripts/third-party.mjs --check",
+    "artifacts": "node scripts/artifacts.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "tauri": "node scripts/tauri.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/onest": "5.3.2",
+    "@tauri-apps/api": "^2.13.0",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
+  }
+}

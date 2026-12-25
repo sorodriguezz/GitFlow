@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-restore-reflog-entry"
+description = "Enables the restore_reflog_entry command without any pre-configured scope."
+commands.allow = ["restore_reflog_entry"]
+
+[[permission]]
+identifier = "deny-restore-reflog-entry"
+description = "Denies the restore_reflog_entry command without any pre-configured scope."
+commands.deny = ["restore_reflog_entry"]

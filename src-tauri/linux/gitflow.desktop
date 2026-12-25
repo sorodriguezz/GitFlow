@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=GitFlow
+GenericName=Git Client
+GenericName[es]=Cliente de Git
+Comment=Your repositories, seen and worked on from their commit graph
+Comment[es]=Tus repositorios, vistos y trabajados desde su grafo de commits
+Exec={{exec}}
+Icon={{icon}}
+Terminal=false
+Categories=Development;RevisionControl;
+StartupWMClass=gitflow-desktop

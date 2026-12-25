@@ -1,0 +1,217 @@
+@import "tailwindcss";
+@import "./components.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Onest Variable", Onest, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* White or black, and one colour the user picks: the accent (`lib/accent.ts`, which also sets
+   `--cf-accent-soft` and `--cf-tab`), neutral until they do.
+   Panels are told apart by hairlines. The first lane of the graph, the branch one is on, wears the
+   accent; the others take these in turn, none of them red or green: those say added and removed.
+   Text keeps at least 4.5:1 on what it sits on, and a lane 3:1. */
+:root {
+  --cf-color-scheme: light;
+  --cf-surface: #ffffff;
+  --cf-surface-raised: #ffffff;
+  --cf-border: #e4e4e4;
+  --cf-text: #0a0a0a;
+  --cf-text-muted: #5c5c5c;
+  --cf-accent: #0a0a0a;
+  --cf-accent-fill: #0a0a0a;
+  --cf-on-accent: #ffffff;
+  --cf-success: #16794a;
+  --cf-danger: #c2330a;
+  --cf-on-danger: #ffffff;
+  --cf-warning: #8f6400;
+  --cf-blue: #0b4fd0;
+  --cf-lane-1: #0c857a;
+  --cf-lane-2: #b06a00;
+  --cf-lane-3: #c2388a;
+  --cf-lane-4: #1b7fc4;
+  --cf-lane-5: #6d4bd8;
+  --cf-lane-6: #8a5a3c;
+  --cf-lane-7: #66740a;
+  --cf-added: #e2f5e9;
+  --cf-added-word: #aee3c1;
+  --cf-removed: #fdeae4;
+  --cf-removed-word: #f8c3b2;
+  --cf-code-keyword: #6426b0;
+  --cf-code-string: #0a5480;
+  --cf-code-number: #7d3f00;
+  --cf-code-name: #0a574f;
+  --cf-code-comment: #545454;
+  --cf-shadow: 0 1px 2px rgb(0 0 0 / 0.07), 0 12px 30px -10px rgb(0 0 0 / 0.24);
+  --cf-shadow-modal: 0 28px 70px -16px rgb(0 0 0 / 0.42);
+  --cf-shadow-lift: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+:root[data-theme="dark"] {
+  --cf-color-scheme: dark;
+  --cf-surface: #000000;
+  --cf-surface-raised: #0a0a0a;
+  --cf-border: #303030;
+  --cf-text: #f5f5f5;
+  --cf-text-muted: #a3a3a3;
+  --cf-accent: #f5f5f5;
+  --cf-accent-fill: #f5f5f5;
+  --cf-on-accent: #000000;
+  --cf-success: #4cd79a;
+  --cf-danger: #ff8259;
+  --cf-on-danger: #000000;
+  --cf-warning: #f5c542;
+  --cf-blue: #82b1ff;
+  --cf-lane-1: #2dd4bf;
+  --cf-lane-2: #f5b544;
+  --cf-lane-3: #f472b6;
+  --cf-lane-4: #5bb8ff;
+  --cf-lane-5: #a78bfa;
+  --cf-lane-6: #d9a07a;
+  --cf-lane-7: #c3d94a;
+  --cf-added: #06281a;
+  --cf-added-word: #11603c;
+  --cf-removed: #34130a;
+  --cf-removed-word: #7a2c17;
+  --cf-code-keyword: #dbc8ff;
+  --cf-code-string: #a5d8ff;
+  --cf-code-number: #ffd08a;
+  --cf-code-name: #8ff0dc;
+  --cf-code-comment: #cfcfcf;
+  /* On black, what lightens a white ground's worth is not seen. */
+  --cf-hover: color-mix(in oklab, var(--cf-text) 11%, transparent);
+  --cf-press: color-mix(in oklab, var(--cf-text) 16%, transparent);
+  --cf-sunken: color-mix(in oklab, var(--cf-text) 17%, var(--cf-surface));
+  --cf-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 32px -10px rgb(0 0 0 / 0.6);
+  --cf-shadow-modal: 0 30px 80px -16px rgb(0 0 0 / 0.75);
+  --cf-shadow-lift: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+/* Mixed out of the ones above, which change with the mode and the accent. */
+:root {
+  --cf-bg: var(--cf-surface);
+  --cf-surface-solid: var(--cf-surface);
+  --cf-surface-raised-solid: var(--cf-surface-raised);
+  --cf-sunken: color-mix(in oklab, var(--cf-text) 4%, var(--cf-surface));
+  --cf-control: var(--cf-surface);
+  --cf-field: var(--cf-surface);
+  --cf-field-border: color-mix(in oklab, var(--cf-border) 84%, var(--cf-text));
+  --cf-border-strong: color-mix(in oklab, var(--cf-border) 72%, var(--cf-text));
+  --cf-text-faint: color-mix(in oklab, var(--cf-text-muted) 84%, var(--cf-surface));
+  --cf-hover: color-mix(in oklab, var(--cf-text) 5%, transparent);
+  --cf-press: color-mix(in oklab, var(--cf-text) 9%, transparent);
+  --cf-frame-hover: color-mix(in oklab, var(--cf-text) 11%, transparent);
+  --cf-frame-line: color-mix(in oklab, var(--cf-text) 18%, transparent);
+  --cf-accent-line: color-mix(in oklab, var(--cf-accent) 40%, var(--cf-surface));
+  --cf-danger-fill: var(--cf-danger);
+  --cf-focus: color-mix(in oklab, var(--cf-accent) 24%, var(--cf-surface));
+}
+
+/* What is read here is code: `===` is three signs, not a drawing of them. */
+.font-mono {
+  font-variant-ligatures: none;
+}
+
+/* Onest's tabular figures are wider than its text; only the mono needs them. */
+.tabular-nums:not(.font-mono) {
+  font-variant-numeric: normal;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  color-scheme: var(--cf-color-scheme);
+  font-family: var(--font-sans);
+  /* WKWebView reads only the prefixed spelling. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:where(select option, select optgroup) {
+  background-color: var(--cf-surface-raised);
+  color: var(--cf-text);
+}
+
+/* What somebody typed, and anything preformatted, stays theirs to select and copy. */
+input,
+textarea,
+pre,
+[contenteditable]:not([contenteditable="false"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* No frame around whatever has the focus, by decision. Reached with the keyboard it is told by its
+   ground, tinted with the accent; a field, by its line and its caret. */
+:focus,
+:focus-visible {
+  outline: none !important;
+}
+:where(button, a, summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="treeitem"], [role="separator"]):focus-visible {
+  background-color: var(--cf-focus) !important;
+  color: var(--cf-text) !important;
+}
+/* A list is one stop: the row the arrows are on is the one that says so. */
+:is([role="listbox"], [role="tree"]):focus-visible [data-active="true"],
+[role="listbox"]:focus-visible [aria-selected="true"] {
+  /* A whole row is a lot of it: lighter than a button. */
+  background-color: color-mix(in oklab, var(--cf-accent) 15%, var(--cf-surface)) !important;
+}
+:where(input, textarea, select):focus-visible {
+  border-color: var(--cf-text-muted) !important;
+}
+[role="checkbox"]:focus-visible,
+[role="radio"]:focus-visible,
+[role="switch"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--cf-surface), 0 0 0 4px var(--cf-focus) !important;
+}
+
+/* A thin mark at rest, a wide target to grab: the border is transparent and the thumb is clipped to
+   its content, so the ten pixels are always there to catch. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--cf-border-strong);
+  background-clip: content-box;
+  border: 4px solid transparent;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

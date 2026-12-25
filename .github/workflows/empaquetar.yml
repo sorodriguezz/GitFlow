@@ -1,0 +1,135 @@
+name: Empaquetar
+
+# Deja los instaladores de los seis destinos como artefactos de la ejecución. Solo a mano, y no publica nada.
+on:
+  workflow_dispatch:
+    inputs:
+      firmar:
+        description: Firmar con los certificados de los secretos (docs/DESARROLLO.md)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: "1.99.1"
+
+jobs:
+  instalador:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # Cada destino se compila en su propia arquitectura; ninguno es una compilación cruzada.
+        include:
+          - { runner: macos-15, target: aarch64-apple-darwin, bundles: "app,dmg" }
+          - { runner: macos-15-intel, target: x86_64-apple-darwin, bundles: "app,dmg" }
+          - { runner: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, bundles: "deb,appimage" }
+          - { runner: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: "deb,appimage" }
+          - { runner: windows-11-arm, target: aarch64-pc-windows-msvc, bundles: nsis }
+          - { runner: windows-2025, target: x86_64-pc-windows-msvc, bundles: nsis }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git/db
+            src-tauri/target
+          key: empaquetar-${{ matrix.target }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: rustup toolchain install ${{ env.RUSTUP_TOOLCHAIN }} --profile minimal --target ${{ matrix.target }}
+      - name: Bibliotecas de Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils file xvfb dbus-x11
+      - run: pnpm install --frozen-lockfile
+
+      - name: Empaquetar sin firma de distribución
+        if: ${{ !inputs.firmar || runner.os == 'Linux' }}
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Empaquetar, firmar y notarizar en macOS
+        if: ${{ inputs.firmar && runner.os == 'macOS' }}
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Empaquetar y firmar en Windows
+        if: ${{ inputs.firmar && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          if (-not $env:WINDOWS_CERTIFICATE) { throw "Falta el secreto WINDOWS_CERTIFICATE" }
+          $pfx = Join-Path $env:RUNNER_TEMP "firma.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          try {
+            $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          } finally { Remove-Item $pfx -Force }
+          $config = Join-Path $env:RUNNER_TEMP "firma.json"
+          @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = "sha256"; timestampUrl = "http://timestamp.digicert.com" } } } |
+            ConvertTo-Json -Depth 5 | Set-Content $config
+          pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config $config
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+
+      - name: Arquitectura y SHA-256
+        run: node scripts/artifacts.mjs ${{ matrix.target }} --out artefactos
+
+      # Lo que se prueba es el paquete, instalado, y sin nada de lo que se usó para compilarlo.
+      - name: Instalar, usar y quitar en macOS
+        if: runner.os == 'macOS'
+        timeout-minutes: 10
+        run: |
+          mkdir -p "$RUNNER_TEMP/montado" "$RUNNER_TEMP/con espacios y ñ"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/montado" artefactos/*.dmg
+          cp -R "$RUNNER_TEMP/montado/GitFlow.app" "$RUNNER_TEMP/con espacios y ñ/"
+          hdiutil detach "$RUNNER_TEMP/montado"
+          app="$RUNNER_TEMP/con espacios y ñ/GitFlow.app"
+          lipo -archs "$app/Contents/MacOS/gitflow-desktop"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          node scripts/smoke.mjs "$app/Contents/MacOS/gitflow-desktop"
+          rm -R "$app"
+      - name: Instalar, usar y quitar en Linux
+        if: runner.os == 'Linux'
+        timeout-minutes: 10
+        run: |
+          sudo apt-get install -y ./artefactos/*.deb
+          node scripts/artifacts.mjs ${{ matrix.target }} --installed /usr/bin/gitflow-desktop
+          dbus-run-session -- xvfb-run -a node scripts/smoke.mjs /usr/bin/gitflow-desktop
+          sudo apt-get remove -y gitflow-desktop
+          test ! -e /usr/bin/gitflow-desktop
+          chmod +x artefactos/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 dbus-run-session -- xvfb-run -a node scripts/smoke.mjs artefactos/*.AppImage
+      # El instalador NSIS es de 32 bits en todas las arquitecturas: lo que cuenta es lo que instala.
+      - name: Instalar, usar y quitar en Windows
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem artefactos -Filter *-setup.exe | Select-Object -First 1).FullName
+          $app = Join-Path $env:RUNNER_TEMP 'GitFlow'
+          Start-Process -Wait $setup -ArgumentList '/S', "/D=$app"
+          node scripts/artifacts.mjs ${{ matrix.target }} --installed (Join-Path $app 'gitflow-desktop.exe')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/smoke.mjs (Join-Path $app 'gitflow-desktop.exe')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Start-Process -Wait (Join-Path $app 'uninstall.exe') -ArgumentList '/S'
+          Start-Sleep 5
+          if (Test-Path (Join-Path $app 'gitflow-desktop.exe')) { throw 'La desinstalación dejó el ejecutable' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitflow-${{ matrix.target }}
+          path: artefactos/
+          if-no-files-found: error
+          retention-days: 14

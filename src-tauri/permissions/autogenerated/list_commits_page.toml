@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-commits-page"
+description = "Enables the list_commits_page command without any pre-configured scope."
+commands.allow = ["list_commits_page"]
+
+[[permission]]
+identifier = "deny-list-commits-page"
+description = "Denies the list_commits_page command without any pre-configured scope."
+commands.deny = ["list_commits_page"]

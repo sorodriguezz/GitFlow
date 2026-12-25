@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-forget-recovery"
+description = "Enables the forget_recovery command without any pre-configured scope."
+commands.allow = ["forget_recovery"]
+
+[[permission]]
+identifier = "deny-forget-recovery"
+description = "Denies the forget_recovery command without any pre-configured scope."
+commands.deny = ["forget_recovery"]

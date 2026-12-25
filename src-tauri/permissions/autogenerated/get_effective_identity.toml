@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-effective-identity"
+description = "Enables the get_effective_identity command without any pre-configured scope."
+commands.allow = ["get_effective_identity"]
+
+[[permission]]
+identifier = "deny-get-effective-identity"
+description = "Denies the get_effective_identity command without any pre-configured scope."
+commands.deny = ["get_effective_identity"]

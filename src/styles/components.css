@@ -1,0 +1,356 @@
+.cf-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--cf-border) 25%,
+    color-mix(in oklab, var(--cf-border) 50%, var(--cf-surface)) 50%,
+    var(--cf-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: cf-shimmer 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+.cf-bounce-dot {
+  animation: cf-bounce 1s ease-in-out infinite;
+}
+
+/* What does not fit in a field says so, instead of ending in half a letter. While writing, it scrolls. */
+input:not(:focus) {
+  text-overflow: ellipsis;
+}
+
+.cf-fade-in {
+  animation: cf-fade-in 0.15s ease-out;
+}
+
+.cf-tip {
+  animation: cf-tip-in 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+  box-shadow:
+    var(--cf-shadow),
+    0 0 0 1px color-mix(in oklab, var(--cf-text) 9%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-tip {
+    animation: none;
+  }
+}
+
+.cf-rise {
+  animation: cf-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--cf-rise-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-rise {
+    animation: none;
+  }
+}
+
+body.cf-dragging,
+body.cf-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: grabbing !important;
+}
+
+.cf-row-hover {
+  background-color: var(--cf-hover);
+}
+
+.cf-panel-in {
+  animation: cf-panel-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-panel-in,
+  .cf-fade-in,
+  .cf-skeleton,
+  .cf-bounce-dot {
+    animation: none;
+  }
+}
+
+:root[data-motion="full"] .cf-panel-in {
+  animation: cf-panel-in-full 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-motion="full"] .cf-press {
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, opacity,
+    transform, translate, scale, rotate;
+}
+
+:root[data-motion="full"] .cf-press:active:not(:disabled) {
+  scale: 0.95;
+}
+
+:root[data-motion="full"] .cf-fade-in {
+  animation: cf-fade-in-full 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-motion="full"] .cf-rise {
+  animation-name: cf-rise-full;
+  animation-duration: 0.42s;
+}
+
+:root[data-motion="full"] .cf-tip {
+  animation-duration: 0.2s;
+}
+
+.cf-kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font: 500 10.5px/1 var(--font-sans);
+  color: var(--cf-text-muted);
+  background: var(--cf-surface);
+  box-shadow: inset 0 0 0 1px var(--cf-border-strong);
+  white-space: nowrap;
+}
+
+.cf-seam-fx { position: absolute; inset: 0; pointer-events: none; }
+
+.cf-seam-fx[data-axis="x"] { clip-path: inset(0 -8px); }
+
+.cf-seam-fx[data-axis="y"] { clip-path: inset(-8px 0); }
+
+.cf-seam-core, .cf-seam-halo { position: absolute; animation: 900ms cubic-bezier(.22, 1, .36, 1) both; }
+
+.cf-seam-core { inset: 0; }
+
+.cf-seam-fx[data-axis="x"] :is(.cf-seam-core, .cf-seam-halo) { transform-origin: 50% var(--cf-seam-at); animation-name: cf-seam-ignite-v; }
+
+.cf-seam-fx[data-axis="y"] :is(.cf-seam-core, .cf-seam-halo) { transform-origin: var(--cf-seam-at) 50%; animation-name: cf-seam-ignite-h; }
+
+.cf-seam-fx[data-axis="x"] .cf-seam-core {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--cf-accent) 22%, transparent), var(--cf-accent) var(--cf-seam-at), color-mix(in oklab, var(--cf-accent) 22%, transparent));
+}
+
+.cf-seam-fx[data-axis="y"] .cf-seam-core {
+  background: linear-gradient(to right, color-mix(in oklab, var(--cf-accent) 22%, transparent), var(--cf-accent) var(--cf-seam-at), color-mix(in oklab, var(--cf-accent) 22%, transparent));
+}
+
+.cf-seam-fx[data-axis="x"] .cf-seam-halo {
+  inset: 0 -4px;
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--cf-accent) 30%, transparent), transparent);
+}
+
+.cf-seam-fx[data-axis="y"] .cf-seam-halo {
+  inset: -4px 0;
+  background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--cf-accent) 30%, transparent), transparent);
+}
+
+.cf-seam-pulse { position: absolute; animation: 1500ms cubic-bezier(.2, .7, .3, 1) both; }
+
+.cf-seam-fx[data-axis="x"] .cf-seam-pulse {
+  left: -0.5px; width: 2px; height: 36px; top: calc(var(--cf-seam-at) - 18px);
+  background: linear-gradient(to bottom, transparent, var(--cf-accent), transparent);
+}
+
+.cf-seam-fx[data-axis="y"] .cf-seam-pulse {
+  top: -0.5px; height: 2px; width: 36px; left: calc(var(--cf-seam-at) - 18px);
+  background: linear-gradient(to right, transparent, var(--cf-accent), transparent);
+}
+
+.cf-seam-fx[data-axis="x"] .cf-seam-pulse-a { animation-name: cf-seam-pulse-up; }
+
+.cf-seam-fx[data-axis="x"] .cf-seam-pulse-b { animation-name: cf-seam-pulse-down; }
+
+.cf-seam-fx[data-axis="y"] .cf-seam-pulse-a { animation-name: cf-seam-pulse-left; }
+
+.cf-seam-fx[data-axis="y"] .cf-seam-pulse-b { animation-name: cf-seam-pulse-right; }
+
+.cf-seam-fx-out { animation: cf-seam-out 470ms ease-out both; }
+
+.cf-seam-fx.cf-seam-fx-out[data-axis] :is(.cf-seam-core, .cf-seam-halo) { animation: none; }
+
+.cf-seam-grip-stretch { background: var(--cf-accent-fill); animation: 630ms cubic-bezier(.3, 1.6, .4, 1) both; }
+
+.cf-seam-grip-settle { animation: 540ms cubic-bezier(.3, 1.5, .4, 1) both; }
+
+.cf-seam-grip-stretch[data-axis="x"] { animation-name: cf-seam-grip-v; }
+
+.cf-seam-grip-stretch[data-axis="y"] { animation-name: cf-seam-grip-h; }
+
+.cf-seam-grip-settle[data-axis="x"] { animation-name: cf-seam-grip-v-back; }
+
+.cf-seam-grip-settle[data-axis="y"] { animation-name: cf-seam-grip-h-back; }
+
+.cf-seam-tips { position: fixed; z-index: 45; width: 0; height: 0; pointer-events: none; color: var(--cf-accent); }
+
+.cf-seam-tips > svg {
+  position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--cf-accent) 70%, transparent));
+}
+
+.cf-seam-tip-pre { opacity: .45; transition: opacity .2s, translate .3s cubic-bezier(.3, 1.5, .4, 1); animation: cf-seam-tip-in .4s cubic-bezier(.3, 1.5, .4, 1) backwards; }
+
+.cf-seam-tip-pre-a { translate: -11px 0; }
+
+.cf-seam-tip-pre-b { translate: 11px 0; }
+
+.cf-seam-tips[data-axis="y"] .cf-seam-tip-pre { rotate: 90deg; }
+
+.cf-seam-tips[data-axis="y"] .cf-seam-tip-pre-a { translate: 0 -11px; }
+
+.cf-seam-tips[data-axis="y"] .cf-seam-tip-pre-b { translate: 0 11px; }
+
+.cf-seam-tips:not([data-dir="0"]) .cf-seam-tip-pre { opacity: 0; translate: 0 0; }
+
+.cf-seam-tip {
+  opacity: 0; scale: .4;
+  transition: translate .45s cubic-bezier(.3, 1.5, .4, 1), rotate .45s cubic-bezier(.3, 1.5, .4, 1), opacity .2s, scale .35s cubic-bezier(.3, 1.5, .4, 1);
+}
+
+.cf-seam-tips:not([data-dir="0"]) .cf-seam-tip { opacity: 1; scale: 1.25; }
+
+.cf-seam-tips[data-axis="x"][data-dir="1"] .cf-seam-tip { translate: 14px 0; }
+
+.cf-seam-tips[data-axis="x"][data-dir="-1"] .cf-seam-tip { translate: -14px 0; rotate: 180deg; }
+
+.cf-seam-tips[data-axis="y"][data-dir="1"] .cf-seam-tip { translate: 0 14px; rotate: 90deg; }
+
+.cf-seam-tips[data-axis="y"][data-dir="-1"] .cf-seam-tip { translate: 0 -14px; rotate: -90deg; }
+
+@keyframes cf-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes cf-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes cf-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cf-tip-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--cf-tip-x, 0), var(--cf-tip-y, 0)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes cf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cf-panel-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cf-panel-in-full {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes cf-fade-in-full {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.985;
+  }
+}
+
+@keyframes cf-rise-full {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes cf-seam-ignite-v { from { scale: 1 0; } to { scale: 1 1; } }
+
+@keyframes cf-seam-ignite-h { from { scale: 0 1; } to { scale: 1 1; } }
+
+@keyframes cf-seam-pulse-up { from { translate: 0 0; opacity: 1; } to { translate: 0 -220px; opacity: 0; } }
+
+@keyframes cf-seam-pulse-down { from { translate: 0 0; opacity: 1; } to { translate: 0 220px; opacity: 0; } }
+
+@keyframes cf-seam-pulse-left { from { translate: 0 0; opacity: 1; } to { translate: -220px 0; opacity: 0; } }
+
+@keyframes cf-seam-pulse-right { from { translate: 0 0; opacity: 1; } to { translate: 220px 0; opacity: 0; } }
+
+@keyframes cf-seam-out { from { opacity: 1; } to { opacity: 0; } }
+
+@keyframes cf-seam-grip-v { from { scale: 1 1; } to { scale: 1.6 2; } }
+
+@keyframes cf-seam-grip-h { from { scale: 1 1; } to { scale: 2 1.6; } }
+
+@keyframes cf-seam-grip-v-back { from { scale: 1.6 2; } to { scale: 1 1; } }
+
+@keyframes cf-seam-grip-h-back { from { scale: 2 1.6; } to { scale: 1 1; } }
+
+@keyframes cf-seam-tip-in { from { scale: .3; opacity: 0; } }
+
+/* The thread that runs along the bar while git works. */
+@keyframes cf-wire {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+.cf-wire {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cf-accent-fill), transparent) 0 0 / 34% 100% no-repeat;
+  animation: cf-wire 1.1s ease-in-out infinite;
+}
+
+/* Something is held over it: filled when it would take it, only outlined when it says why not. */
+[data-over="yes"] {
+  background: var(--cf-accent-fill) !important;
+  color: var(--cf-on-accent) !important;
+}
+[data-over="no"] {
+  box-shadow: inset 0 0 0 1.5px var(--cf-text-muted) !important;
+}
+[data-row][data-over="yes"] {
+  box-shadow: inset 0 0 0 1.5px var(--cf-text) !important;
+  background: var(--cf-accent-soft) !important;
+  color: inherit !important;
+}

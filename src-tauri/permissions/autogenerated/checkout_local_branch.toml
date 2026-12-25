@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-checkout-local-branch"
+description = "Enables the checkout_local_branch command without any pre-configured scope."
+commands.allow = ["checkout_local_branch"]
+
+[[permission]]
+identifier = "deny-checkout-local-branch"
+description = "Denies the checkout_local_branch command without any pre-configured scope."
+commands.deny = ["checkout_local_branch"]

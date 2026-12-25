@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-git-push-force-with-lease"
+description = "Enables the git_push_force_with_lease command without any pre-configured scope."
+commands.allow = ["git_push_force_with_lease"]
+
+[[permission]]
+identifier = "deny-git-push-force-with-lease"
+description = "Denies the git_push_force_with_lease command without any pre-configured scope."
+commands.deny = ["git_push_force_with_lease"]

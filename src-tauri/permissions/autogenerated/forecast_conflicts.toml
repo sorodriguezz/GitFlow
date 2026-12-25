@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-forecast-conflicts"
+description = "Enables the forecast_conflicts command without any pre-configured scope."
+commands.allow = ["forecast_conflicts"]
+
+[[permission]]
+identifier = "deny-forecast-conflicts"
+description = "Denies the forecast_conflicts command without any pre-configured scope."
+commands.deny = ["forecast_conflicts"]

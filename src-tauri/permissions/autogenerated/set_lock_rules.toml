@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-lock-rules"
+description = "Enables the set_lock_rules command without any pre-configured scope."
+commands.allow = ["set_lock_rules"]
+
+[[permission]]
+identifier = "deny-set-lock-rules"
+description = "Denies the set_lock_rules command without any pre-configured scope."
+commands.deny = ["set_lock_rules"]
